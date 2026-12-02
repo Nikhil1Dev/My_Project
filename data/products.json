@@ -1,0 +1,10 @@
+[
+  {"id":1,"name":"Naruto Uzumaki — Sage Mode Figure","character":"Naruto Uzumaki","series":"NARUTO","category":"naruto","type":"Figure","price":1899,"old":2299,"badge":"BESTSELLER","image":"https://upload.wikimedia.org/wikipedia/en/9/9a/NarutoUzumaki.png"},
+  {"id":2,"name":"Monkey D. Luffy — Straw Hat Figure","character":"Monkey D. Luffy","series":"ONE PIECE","category":"one-piece","type":"Figure","price":1299,"old":1599,"badge":"NEW DROP","image":"https://upload.wikimedia.org/wikipedia/en/c/cb/Monkey_D_Luffy.png"},
+  {"id":3,"name":"Son Goku — Super Saiyan Figure","character":"Son Goku","series":"DRAGON BALL","category":"dragon-ball","type":"Figure","price":3499,"old":3999,"badge":"LIMITED","image":"https://upload.wikimedia.org/wikipedia/en/4/4c/GokumangaToriyama.png"},
+  {"id":4,"name":"Pikachu — Pocket Plush","character":"Pikachu","series":"POKÉMON","category":"pokemon","type":"Plushie","price":799,"old":999,"badge":"FAN FAVOURITE","image":"https://upload.wikimedia.org/wikipedia/en/a/a6/Pok%C3%A9mon_Pikachu_art.png"},
+  {"id":5,"name":"Tanjiro Kamado — Water Breathing Pin Set","character":"Tanjiro Kamado","series":"DEMON SLAYER","category":"demon-slayer","type":"Accessories","price":499,"old":599,"badge":"NEW DROP","image":"https://upload.wikimedia.org/wikipedia/en/e/ea/Tanjirou_manga.png"},
+  {"id":6,"name":"Satoru Gojo — Cursed Energy Tee","character":"Satoru Gojo","series":"JUJUTSU KAISEN","category":"jjk","type":"Apparel","price":1199,"old":1499,"badge":"LIMITED","image":"https://upload.wikimedia.org/wikipedia/en/9/96/SatoruGojomanga.png"},
+  {"id":7,"name":"Iron Man — Arc Reactor Keychain","character":"Iron Man","series":"MARVEL","category":"marvel","type":"Keychain","price":399,"old":499,"badge":"RESTOCKED","image":"https://upload.wikimedia.org/wikipedia/en/4/47/Iron_Man_%28circa_2018%29.png"},
+  {"id":8,"name":"Kakashi Hatake — Copy Ninja Desk Light","character":"Kakashi Hatake","series":"NARUTO","category":"naruto","type":"Home","price":1599,"old":1899,"badge":"BESTSELLER","image":"https://upload.wikimedia.org/wikipedia/en/2/2b/Kakashikishimoto.jpg"}
+]

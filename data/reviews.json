@@ -1,0 +1,4 @@
+[
+  {"id":"review-1","productId":1,"name":"Arjun","city":"Bengaluru","rating":5,"text":"The detail on the Sage Mode figure is brilliant and the packaging was collector-grade.","createdAt":"2026-08-14T10:00:00.000Z"},
+  {"id":"review-2","productId":6,"name":"Riya","city":"Pune","rating":5,"text":"The Gojo tee fits perfectly and arrived much faster than expected.","createdAt":"2026-08-20T10:00:00.000Z"}
+]
