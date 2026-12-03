@@ -1,115 +1,177 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="KAGE — curated anime collectibles, figures and accessories.">
-  <meta name="theme-color" content="#171718">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="KAGE: anime figures and collectibles, shipped across India with cash on delivery.">
+  <meta name="theme-color" content="#120f0d">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:title" content="KAGE: anime collectibles for your shelf">
+  <meta property="og:description" content="Anime figures and collectibles, shipped across India with cash on delivery.">
+  <meta property="og:type" content="website">
   <link rel="manifest" href="/manifest.json">
   <script>
-    document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    (function () {
+      var saved = localStorage.getItem("kage-theme");
+      document.documentElement.dataset.theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    })();
   </script>
-  <title>KAGE — Anime collectibles for your inner hero</title>
+  <title>KAGE: anime collectibles for your shelf</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
 </head>
 <body>
-  <div class="announcement"><span>3% OFF YOUR FIRST ORDER</span><i></i><span>FREE SHIPPING ON ORDERS ABOVE ₹999</span><i></i><span>COD AVAILABLE ALL INDIA</span><i></i><span>10,000+ HAPPY COLLECTORS</span></div>
+  <a class="skip-link" href="#shop">Skip to the shop</a>
 
-  <header class="site-header">
+  <header class="site-header" id="siteHeader">
     <div class="nav-shell">
-      <a class="brand" href="#" aria-label="Kage home"><strong>KAGE</strong><small>ANIME GOODS CO.</small></a>
-      <div class="search-wrap">
-        <span class="search-icon">⌕</span>
-        <input id="searchInput" type="search" placeholder="Search figures, characters, series..." aria-label="Search products">
-      </div>
-      <div class="mobile-search"><span class="search-icon">⌕</span><input id="mobileSearchInput" type="search" placeholder="Search the collection..." aria-label="Search products"></div>
+      <a class="brand" href="#intro" aria-label="KAGE home"><strong>KAGE</strong><small>ANIME GOODS CO.</small></a>
+      <nav class="category-nav" id="categoryNav" aria-label="Main">
+        <a href="#intro">Intro</a>
+        <a href="#worlds">Worlds</a>
+        <a href="#shop">Shop</a>
+        <a href="#collectors">Collectors</a>
+        <a href="#contact" data-contact>Contact</a>
+        <div class="menu-search"><input id="mobileSearchInput" type="search" placeholder="Search the collection" aria-label="Search products"></div>
+      </nav>
       <div class="header-actions">
-        <button class="icon-button" id="accountButton" aria-label="Open account">♙<span class="account-dot" id="accountDot"></span></button>
-        <button class="icon-button theme-toggle" id="themeToggle" aria-label="Switch to light theme" title="Switch theme">☼</button>
-        <button class="icon-button wishlist-link" id="wishlistButton" aria-label="Open wishlist" aria-haspopup="dialog" aria-expanded="false">♡<b id="wishlistCount">0</b></button>
-        <button class="cart-button" id="openCart" aria-label="Open cart">BAG <b id="cartCount">0</b></button>
-        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+        <button class="icon-button" id="accountButton" aria-label="Open account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="account-dot" id="accountDot"></span></button>
+        <button class="icon-button theme-toggle" id="themeToggle" aria-label="Switch theme" title="Switch theme">☼</button>
+        <button class="icon-button wishlist-link" id="wishlistButton" aria-label="Open wishlist" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><b id="wishlistCount">0</b></button>
+        <button class="cart-button" id="openCart" aria-label="Open bag">Bag <b id="cartCount">0</b></button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="categoryNav"><span></span><span></span></button>
       </div>
     </div>
-    <nav class="category-nav" id="categoryNav">
-      <a href="#shop">NEW ARRIVALS</a><a href="#shop">FIGURES</a><a href="#shop">PLUSHIES</a><a href="#shop">KEYCHAINS</a><a href="#shop">POSTERS</a><a href="#shop">APPAREL</a><a class="sale-link" href="#shop">SALE DROP <span>•</span></a>
-    </nav>
   </header>
 
   <main>
-    <section class="hero" aria-label="Featured collection">
-      <div class="hero-copy">
-        <span class="eyebrow">KAGE / CURATED COLLECTIBLES</span>
-        <h1 id="heroTitle">YOUR FANDOM.<br><em>YOUR</em> SPACE.</h1>
-        <p id="heroDescription">Iconic characters, rare finds, and everyday pieces for the collectors shaping their own universe.</p>
-        <div class="hero-actions"><a class="button button-red" href="#shop">EXPLORE THE DROP <span>↗</span></a><a class="text-link" href="#franchises">BROWSE WORLDS</a></div>
-        <div class="hero-proof"><span><strong>4.9/5</strong> collector rating</span><span><strong>10K+</strong> happy fans</span></div>
+    <!-- Scroll-driven 3D intro: assets/models/figures.glb holds four named figures (Ramayana, Luffy, Goku, Spidey). -->
+    <section class="intro" id="intro" aria-label="KAGE introduction">
+      <div class="intro-stage">
+        <div class="stage-glow" aria-hidden="true"></div>
+        <canvas id="stageCanvas" data-model="assets/models/figures.glb" aria-hidden="true"></canvas>
+        <div class="stage-fallback" aria-hidden="true"><img src="https://upload.wikimedia.org/wikipedia/en/9/9a/NarutoUzumaki.png" alt=""></div>
+
+        <div class="chapter chapter-hero is-active" data-chapter="0" data-enter>
+          <h1><span class="wordmark">KAGE</span><span class="sr-only">: anime figures and collectibles</span></h1>
+          <p class="chapter-lede">Anime figures and collectibles for your shelf. Shipped across India, cash on delivery everywhere.</p>
+          <a class="button button-red" href="#shop">Shop the drop <span aria-hidden="true">↘</span></a>
+        </div>
+
+        <div class="chapter chapter-split" data-chapter="1" aria-hidden="true">
+          <h2>Not just<br>merch.</h2>
+          <p>We hunt down the pieces that make a shelf feel like a scene from your favourite series. Authenticated, packed with care, shipped across India.</p>
+        </div>
+
+        <div class="chapter chapter-stats" data-chapter="2" aria-hidden="true">
+          <h2>Made for<br>collectors.</h2>
+          <dl>
+            <div><dt>4.9 / 5</dt><dd>Collector rating</dd></div>
+            <div><dt>10,000+</dt><dd>Happy fans</dd></div>
+            <div><dt>COD</dt><dd>Across all of India</dd></div>
+          </dl>
+        </div>
+
+        <div class="chapter chapter-close" data-chapter="3" aria-hidden="true">
+          <h2>Start your<br>shelf.</h2>
+          <p>Free shipping over ₹999 and 3% off your first order.</p>
+          <div class="chapter-actions"><a class="button button-red" href="#shop">Shop the drop <span aria-hidden="true">↘</span></a><a class="text-link" href="#worlds">Browse worlds</a></div>
+        </div>
+
+        <div class="stage-meta" aria-hidden="true">
+          <span class="scroll-hint">Scroll to explore</span>
+          <span class="stage-index"><b id="chapterIndex">01</b> / 04</span>
+        </div>
       </div>
-      <div class="hero-art" id="heroArt" role="img" aria-label="Naruto new arrival campaign">
-        <div class="sun"></div><div class="halftone"></div><div class="hero-card card-one">悟</div><div class="hero-card card-two">力</div><div class="hero-figure"><div class="figure-head"></div><div class="figure-body"></div><div class="figure-arm"></div><div class="figure-leg"></div></div>
-        <div class="hero-sticker">CURATED<br><strong>FOR YOU</strong><small>DROP 001</small></div>
-        <div class="hero-product-card"><span class="eyebrow" id="heroProductEyebrow">FEATURED DROP</span><strong id="heroProductName">NARUTO UZUMAKI</strong><small id="heroProductType">SAGE MODE RESIN FIGURE</small><b id="heroProductPrice">₹1,899</b><button class="hero-product-link" id="heroProductAdd" data-add="1">ADD TO BAG +</button></div>
-        <span class="hero-offer" id="heroOffer">FREE SHIPPING OVER ₹999</span>
-      </div>
-      <div class="hero-controls"><button id="heroPrevious" aria-label="Previous featured slide">←</button><div class="hero-dots"><button class="active" data-slide="0" aria-label="Slide 1"></button><button data-slide="1" aria-label="Slide 2"></button><button data-slide="2" aria-label="Slide 3"></button></div><button id="heroNext" aria-label="Next featured slide">→</button></div>
     </section>
 
-    <section class="service-strip"><div><span>✦</span><strong>AUTHENTIC COLLECTIBLES</strong><small>Curated for real fans</small></div><div><span>↗</span><strong>FAST INDIA-WIDE DELIVERY</strong><small>Track every order</small></div><div><span>▱</span><strong>COD AVAILABLE</strong><small>Shop with confidence</small></div><div><span>♡</span><strong>HUMAN SUPPORT</strong><small>We speak fluent anime</small></div></section>
-
-    <section class="visual-categories section-pad">
-      <div class="section-heading"><div><span class="eyebrow">START EXPLORING</span><h2>FIND YOUR <em>UNIVERSE</em></h2></div><a class="view-all" href="#franchises">ALL WORLDS ↗</a></div>
-      <div class="visual-category-grid">
-        <a class="visual-category category-naruto" href="#shop"><img src="https://upload.wikimedia.org/wikipedia/en/9/9a/NarutoUzumaki.png" alt="Naruto Uzumaki"><span>NARUTO<small>FIGURES · HOME · MORE</small></span><b>↗</b></a>
-        <a class="visual-category category-onepiece" href="#shop"><img src="https://upload.wikimedia.org/wikipedia/en/c/cb/Monkey_D_Luffy.png" alt="Monkey D. Luffy"><span>ONE PIECE<small>CREW COLLECTIBLES</small></span><b>↗</b></a>
-        <a class="visual-category category-dragon" href="#shop"><img src="https://upload.wikimedia.org/wikipedia/en/4/4c/GokumangaToriyama.png" alt="Son Goku"><span>DRAGON BALL<small>POWER UP YOUR SHELF</small></span><b>↗</b></a>
-        <a class="visual-category category-pokemon" href="#shop"><img src="https://upload.wikimedia.org/wikipedia/en/a/a6/Pok%C3%A9mon_Pikachu_art.png" alt="Pikachu"><span>POKÉMON<small>GOTTA COLLECT 'EM ALL</small></span><b>↗</b></a>
+    <section class="worlds section" id="worlds">
+      <div class="wrap">
+        <div class="section-heading"><div><span class="eyebrow">Find your fandom</span><h2>Shop by world</h2></div><a class="view-all" href="#shop">All collectibles</a></div>
+        <div class="visual-category-grid">
+          <button class="visual-category" data-filter="naruto"><img src="https://upload.wikimedia.org/wikipedia/en/9/9a/NarutoUzumaki.png" alt="Naruto Uzumaki" loading="lazy"><span>Naruto<small>Figures · Home</small></span></button>
+          <button class="visual-category" data-filter="one-piece"><img src="https://upload.wikimedia.org/wikipedia/en/c/cb/Monkey_D_Luffy.png" alt="Monkey D. Luffy" loading="lazy"><span>One Piece<small>Crew collectibles</small></span></button>
+          <button class="visual-category" data-filter="dragon-ball"><img src="https://upload.wikimedia.org/wikipedia/en/4/4c/GokumangaToriyama.png" alt="Son Goku" loading="lazy"><span>Dragon Ball<small>Figures</small></span></button>
+          <button class="visual-category" data-filter="pokemon"><img src="https://upload.wikimedia.org/wikipedia/en/a/a6/Pok%C3%A9mon_Pikachu_art.png" alt="Pikachu" loading="lazy"><span>Pokémon<small>Plush</small></span></button>
+        </div>
       </div>
     </section>
 
-    <section class="franchises section-pad" id="franchises">
-      <div class="section-heading"><div><span class="eyebrow">FIND YOUR FANDOM</span><h2>SHOP BY <em>WORLD</em></h2></div><div class="arrows"><button id="scrollLeft" aria-label="Scroll left">←</button><button id="scrollRight" aria-label="Scroll right">→</button></div></div>
-      <div class="franchise-row" id="franchiseRow">
-        <button class="franchise active" data-filter="all"><span>✦</span> ALL WORLDS</button><button class="franchise" data-filter="naruto"><span>火</span> NARUTO</button><button class="franchise" data-filter="one-piece"><span>☠</span> ONE PIECE</button><button class="franchise" data-filter="dragon-ball"><span>亀</span> DRAGON BALL</button><button class="franchise" data-filter="demon-slayer"><span>水</span> DEMON SLAYER</button><button class="franchise" data-filter="jjk"><span>呪</span> JUJUTSU KAISEN</button><button class="franchise" data-filter="pokemon"><span>⚡</span> POKÉMON</button><button class="franchise" data-filter="marvel"><span>✚</span> MARVEL</button>
+    <section class="shop section" id="shop">
+      <div class="wrap">
+        <div class="section-heading"><div><span class="eyebrow">Curated for you</span><h2>The collection</h2></div>
+          <div class="shop-tools">
+            <label class="search-wrap"><span class="sr-only">Search products</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input id="searchInput" type="search" placeholder="Search figures, characters, series"></label>
+            <label class="sort-wrap">Sort <select id="sortSelect"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
+          </div>
+        </div>
+        <div class="franchise-bar">
+          <div class="franchise-row" id="franchiseRow">
+            <button class="franchise active" data-filter="all">All worlds</button><button class="franchise" data-filter="naruto">Naruto</button><button class="franchise" data-filter="one-piece">One Piece</button><button class="franchise" data-filter="dragon-ball">Dragon Ball</button><button class="franchise" data-filter="demon-slayer">Demon Slayer</button><button class="franchise" data-filter="jjk">Jujutsu Kaisen</button><button class="franchise" data-filter="pokemon">Pokémon</button><button class="franchise" data-filter="marvel">Marvel</button>
+          </div>
+          <div class="arrows"><button id="scrollLeft" aria-label="Scroll worlds left">←</button><button id="scrollRight" aria-label="Scroll worlds right">→</button></div>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+        <p class="empty-state" id="emptyState">No collectibles found. Try another search or world.</p>
       </div>
     </section>
 
-    <section class="shop section-pad" id="shop">
-      <div class="section-heading"><div><span class="eyebrow">CURATED FOR YOU</span><h2>THE <em>ESSENTIALS</em></h2></div><div class="shop-tools"><label>Sort <select id="sortSelect"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label><a class="view-all" href="#shop">VIEW ALL ↗</a></div></div>
-      <div class="product-grid" id="productGrid"></div>
-      <p class="empty-state" id="emptyState">No collectibles found. Try another search or world.</p>
+    <section class="collectors section" id="collectors">
+      <div class="wrap">
+        <div class="section-heading"><div><span class="eyebrow">The KAGE community</span><h2>Loved by collectors</h2></div><span class="rating"><span aria-hidden="true">★★★★★</span> <strong>4.9</strong> / 5</span></div>
+        <div class="review-grid">
+          <article><p>“Finally a store that gets the difference between a random toy and a proper shelf piece.”</p><strong>Arjun, Bengaluru</strong></article>
+          <article><p>“The packaging was immaculate. My Gojo arrived like it had its own season finale.”</p><strong>Riya, Pune</strong></article>
+          <article><p>“Fast delivery, genuine products, and the website is dangerously good for my wallet.”</p><strong>Kabir, Delhi</strong></article>
+        </div>
+        <div class="benefits">
+          <div><strong>01</strong><h3>Packed with care</h3><p>Every order gets the collector treatment.</p></div>
+          <div><strong>02</strong><h3>Cash on delivery</h3><p>Pay your way, anywhere in India.</p></div>
+          <div><strong>03</strong><h3>Fast delivery</h3><p>Straight to your door, tracked all the way.</p></div>
+          <div><strong>04</strong><h3>Real support</h3><p>Humans who speak fluent anime.</p></div>
+        </div>
+      </div>
     </section>
 
-    <section class="feature-banners section-pad"><a class="feature-banner banner-red" href="#shop"><span class="eyebrow">JUST LANDED</span><h2>THE NEW<br><em>DROP</em> IS HERE.</h2><span class="banner-link">SHOP NEW ARRIVALS ↗</span><div class="banner-orb">✦</div></a><a class="feature-banner banner-lime" href="#shop"><span class="eyebrow">FOR YOUR SETUP</span><h2>MAKE YOUR<br><em>SHELF</em> LEGENDARY.</h2><span class="banner-link">SHOP HOME GOODS ↗</span><div class="banner-char">悟</div></a></section>
-
-    <section class="social-proof section-pad"><div class="section-heading"><div><span class="eyebrow">THE KAGE COMMUNITY</span><h2>LOVED BY <em>COLLECTORS</em></h2></div><span class="rating">★★★★★ <strong>4.9</strong> / 5</span></div><div class="review-grid"><article><p>“Finally a store that gets the difference between a random toy and a proper shelf piece.”</p><strong>— Arjun, Bengaluru</strong></article><article><p>“The packaging was immaculate. My Gojo arrived like it had its own season finale.”</p><strong>— Riya, Pune</strong></article><article><p>“Fast delivery, genuine products, and the website is dangerously good for my wallet.”</p><strong>— Kabir, Delhi</strong></article></div></section>
-
-    <section class="manifesto">
-      <div class="manifesto-mark">✦</div><div><span class="eyebrow">MORE THAN MERCH</span><h2>FOR THE ONES WHO<br><em>GET IT.</em></h2></div><p>We hunt down the pieces that make your shelf feel like a scene from your favourite universe. Authenticated, packed with care, and shipped across India.</p>
+    <section class="newsletter section" id="newsletter">
+      <div class="wrap newsletter-inner">
+        <div><span class="eyebrow">Join the inner circle</span><h2>First dibs on<br>every drop.</h2></div>
+        <form id="newsletterForm"><input id="emailInput" type="email" placeholder="your@email.com" required aria-label="Email address"><button class="button button-red" type="submit">Sign me up <span aria-hidden="true">↗</span></button><small id="newsletterMessage" role="status"></small></form>
+      </div>
     </section>
-
-    <section class="newsletter"><div><span class="eyebrow">JOIN THE INNER CIRCLE</span><h2>GET FIRST DIBS<br>ON THE <em>GOOD STUFF.</em></h2></div><form id="newsletterForm"><input id="emailInput" type="email" placeholder="your@email.com" required aria-label="Email address"><button class="button button-red" type="submit">SIGN ME UP <span>↗</span></button><small id="newsletterMessage"></small></form></section>
-    <section class="benefits section-pad"><div><strong>01</strong><h3>PACKED<br>WITH CARE</h3><p>Every order gets the collector treatment.</p></div><div><strong>02</strong><h3>COD<br>AVAILABLE</h3><p>Shop with confidence, pay your way.</p></div><div><strong>03</strong><h3>FAST<br>DELIVERY</h3><p>Across India, straight to your door.</p></div><div><strong>04</strong><h3>REAL<br>SUPPORT</h3><p>Humans who speak fluent anime.</p></div></section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-main"><div class="footer-brand"><a class="brand" href="#" aria-label="Kage home"><strong>KAGE</strong><small>ANIME GOODS CO.</small></a><p>Made for collectors.<br>Powered by obsession.</p><div class="footer-socials"><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="YouTube">▶</a><a href="#" aria-label="Pinterest">P</a></div></div><div class="footer-column"><strong>SHOP</strong><a href="#shop">New arrivals</a><a href="#shop">Best sellers</a><a href="#shop">Figures</a><a href="#shop">Accessories</a></div><div class="footer-column"><strong>HELP</strong><a href="#accountModal">My account</a><a href="#shop">Track order</a><a href="#">Shipping &amp; returns</a><a href="#">Contact support</a></div><div class="footer-column"><strong>THE KAGE PROMISE</strong><p>Authentic pieces, careful packaging, and human support from people who get the fandom.</p><span class="footer-badge">✦ VERIFIED COLLECTOR STORE</span></div></div>
-    <div class="footer-bottom"><span>© 2026 KAGE Anime Goods Co.</span><span>Secure checkout · COD across India</span><span>Made for every universe</span></div>
+  <footer class="site-footer" id="contact">
+    <div class="wrap">
+      <div class="footer-statement">KAGE</div>
+      <div class="footer-main">
+        <div class="footer-brand"><p>Made for collectors.<br>Powered by obsession.</p></div>
+        <div class="footer-column"><strong>Shop</strong><a href="#shop">New arrivals</a><a href="#shop">Best sellers</a><a href="#worlds">Shop by world</a></div>
+        <div class="footer-column"><strong>Help</strong><a href="#accountModal" data-account>My account</a><a href="#shop">Track order</a><a href="#contact" data-contact>Contact support</a></div>
+        <div class="footer-column"><strong>The KAGE promise</strong><p>Authentic pieces, careful packaging, and human support from people who get the fandom.</p></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 KAGE Anime Goods Co.</span><span>Secure checkout · COD across India</span></div>
+    </div>
   </footer>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag"><div class="drawer-head"><h2>YOUR BAG <span id="drawerCount">(0)</span></h2><button id="closeCart" aria-label="Close cart">×</button></div><div id="cartItems" class="cart-items"><p class="cart-empty">Your bag is waiting for its first adventure.</p></div><div class="shipping-progress"><div><span id="shippingProgressText">Add items for free shipping</span><strong id="shippingProgressValue">₹999 away</strong></div><div class="progress-track"><span id="shippingProgressBar"></span></div></div><div class="drawer-foot"><div><span>SUBTOTAL</span><strong id="cartTotal">₹0</strong></div><button class="button button-red checkout-button">CHECKOUT <span>↗</span></button><small>Free standard shipping over ₹999 · 3% first-order discount applied at checkout.</small></div></aside>
-  <div class="modal" id="checkoutModal" aria-hidden="true"><div class="modal-card checkout-card"><button class="modal-close" id="closeCheckout" aria-label="Close checkout">×</button><span class="eyebrow">SECURE CHECKOUT</span><h2>YOUR ORDER,<br><em>YOUR WAY.</em></h2><div class="checkout-steps"><span class="active">1 DETAILS</span><span>2 DELIVERY</span><span>3 PAYMENT</span></div><div class="first-order-callout"><strong>✦ FIRST ORDER BONUS</strong><span>Enjoy 3% off automatically when you place your first order.</span></div><form id="checkoutForm"><input name="customerName" placeholder="Full name" required><input name="email" type="email" placeholder="Email address" required><input name="phone" inputmode="tel" placeholder="Phone number" required><textarea name="address" placeholder="Delivery address" required></textarea><div class="checkout-grid"><input name="city" placeholder="City" required><input name="postalCode" inputmode="numeric" placeholder="PIN code" required></div><label class="field-label">COUPON CODE<input name="coupon" placeholder="Optional · try KAGE5" autocomplete="off"></label><label class="field-label">DELIVERY METHOD<select name="deliveryMethod" id="deliveryMethod" required><option value="standard">Standard delivery · 4–7 days · Free</option><option value="express">Express delivery · 1–2 days · ₹149</option></select></label><label class="field-label">PAYMENT METHOD<select name="paymentMethod" required><option value="cod">Cash on delivery</option><option value="upi">UPI · Test mode</option><option value="card">Card · Test mode</option></select></label><button class="button button-red" type="submit">PLACE ORDER <span>↗</span></button><small>COD is live. UPI and card are securely simulated until a merchant gateway key is connected.</small></form></div></div>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag"><div class="drawer-head"><h2>Your bag <span id="drawerCount">(0)</span></h2><button id="closeCart" aria-label="Close bag">×</button></div><div id="cartItems" class="cart-items"><p class="cart-empty">Your bag is waiting for its first adventure.</p></div><div class="shipping-progress"><div><span id="shippingProgressText">Add items for free shipping</span><strong id="shippingProgressValue">₹999 away</strong></div><div class="progress-track"><span id="shippingProgressBar"></span></div></div><div class="drawer-foot"><div><span>Subtotal</span><strong id="cartTotal">₹0</strong></div><button class="button button-red checkout-button">Checkout <span aria-hidden="true">↗</span></button><small>Free standard shipping over ₹999 · 3% first-order discount applied at checkout.</small></div></aside>
+  <div class="modal" id="checkoutModal" aria-hidden="true"><div class="modal-card checkout-card"><button class="modal-close" id="closeCheckout" aria-label="Close checkout">×</button><span class="eyebrow">Secure checkout</span><h2>Your order,<br><em>your way.</em></h2><div class="checkout-steps"><span class="active">1 Details</span><span>2 Delivery</span><span>3 Payment</span></div><div class="first-order-callout"><strong>First order bonus</strong><span>Enjoy 3% off automatically when you place your first order.</span></div><form id="checkoutForm"><input name="customerName" placeholder="Full name" aria-label="Full name" required><input name="email" type="email" placeholder="Email address" aria-label="Email address" required><input name="phone" inputmode="tel" placeholder="Phone number" aria-label="Phone number" required><textarea name="address" placeholder="Delivery address" aria-label="Delivery address" required></textarea><div class="checkout-grid"><input name="city" placeholder="City" aria-label="City" required><input name="postalCode" inputmode="numeric" placeholder="PIN code" aria-label="PIN code" required></div><label class="field-label">Coupon code<input name="coupon" placeholder="Optional · try KAGE5" autocomplete="off"></label><label class="field-label">Delivery method<select name="deliveryMethod" id="deliveryMethod" required><option value="standard">Standard delivery · 4–7 days · Free</option><option value="express">Express delivery · 1–2 days · ₹149</option></select></label><label class="field-label">Payment method<select name="paymentMethod" required><option value="cod">Cash on delivery</option><option value="upi">UPI · Test mode</option><option value="card">Card · Test mode</option></select></label><button class="button button-red" type="submit">Place order <span aria-hidden="true">↗</span></button><small>COD is live. UPI and card are simulated until a payment gateway key is connected.</small></form></div></div>
   <div class="modal" id="productModal" aria-hidden="true"><div class="modal-card product-modal-card"><button class="modal-close" id="closeProduct" aria-label="Close product details">×</button><div id="productModalContent"></div></div></div>
-  <div class="modal" id="wishlistModal" aria-hidden="true"><div class="modal-card wishlist-card" role="dialog" aria-modal="true" aria-labelledby="wishlistTitle"><button class="modal-close" id="closeWishlist" aria-label="Close wishlist">×</button><span class="eyebrow">YOUR SAVED COLLECTION</span><h2 id="wishlistTitle">WISHLIST</h2><div id="wishlistItems" class="wishlist-items"></div></div></div>
+  <div class="modal" id="wishlistModal" aria-hidden="true"><div class="modal-card wishlist-card" role="dialog" aria-modal="true" aria-labelledby="wishlistTitle"><button class="modal-close" id="closeWishlist" aria-label="Close wishlist">×</button><span class="eyebrow">Your saved collection</span><h2 id="wishlistTitle">Wishlist</h2><div id="wishlistItems" class="wishlist-items"></div></div></div>
   <div class="modal" id="accountModal" aria-hidden="true"><div class="modal-card account-card"><button class="modal-close" id="closeAccount" aria-label="Close account">×</button><div id="accountContent"></div></div></div>
-  <div class="modal" id="supportModal" aria-hidden="true"><div class="modal-card support-card"><button class="modal-close" id="closeSupport" aria-label="Close support">×</button><span class="eyebrow">KAGE SUPPORT</span><h2>HOW CAN WE<br><em>HELP?</em></h2><form id="supportForm"><input name="name" placeholder="Your name" required><input name="email" type="email" placeholder="Email address" required><textarea name="message" placeholder="Tell us what you need help with..." required></textarea><button class="button button-red" type="submit">SEND MESSAGE <span>↗</span></button><small id="supportMessage"></small></form></div></div>
+  <div class="modal" id="supportModal" aria-hidden="true"><div class="modal-card support-card"><button class="modal-close" id="closeSupport" aria-label="Close support">×</button><span class="eyebrow">KAGE support</span><h2>How can we<br><em>help?</em></h2><form id="supportForm"><input name="name" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" placeholder="Email address" aria-label="Email address" required><textarea name="message" placeholder="Tell us what you need help with" aria-label="Message" required></textarea><button class="button button-red" type="submit">Send message <span aria-hidden="true">↗</span></button><small id="supportMessage" role="status"></small></form></div></div>
   <div class="toast" id="toast" role="status"></div>
   <div class="backdrop" id="backdrop"></div>
-  <nav class="mobile-bottom-nav" aria-label="Mobile navigation"><a href="#shop">⌂<small>Shop</small></a><a href="#franchises">✦<small>Worlds</small></a><button id="mobileWishlist" aria-label="Open wishlist" aria-haspopup="dialog" aria-expanded="false">♡<small>Saved <b id="mobileWishlistCount">0</b></small></button><button id="mobileCart">▱<small>Bag <b id="mobileCartCount">0</b></small></button><button id="mobileAccount">♙<small>Account</small></button><button id="mobileMenu">☰<small>Menu</small></button></nav>
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation"><a href="#shop">Shop</a><a href="#worlds">Worlds</a><button id="mobileWishlist" aria-label="Open wishlist" aria-haspopup="dialog" aria-expanded="false">Saved <b id="mobileWishlistCount">0</b></button><button id="mobileCart">Bag <b id="mobileCartCount">0</b></button><button id="mobileAccount">Account</button><button id="mobileMenu" aria-label="Open menu">Menu</button></nav>
+
   <script src="script.js"></script>
+  <script type="module" src="scene.js"></script>
 </body>
 </html>

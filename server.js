@@ -134,9 +134,11 @@ const server = http.createServer(async (req, res) => {
   }
   const requested = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
   const file = path.resolve(root, requested);
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, {error:"Not found"});
-  const types = {".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg"};
-  send(res, 200, fs.readFileSync(file), types[path.extname(file)] || "application/octet-stream");
+  const blocked = file === path.join(root, "server.js") || file.startsWith(dataDir + path.sep) || file.startsWith(path.join(root, ".git") + path.sep);
+  if (!file.startsWith(root + path.sep) || blocked || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, {error:"Not found"});
+  const types = {".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".mjs":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".json":"application/json", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".webp":"image/webp", ".avif":"image/avif", ".glb":"model/gltf-binary", ".gltf":"model/gltf+json", ".bin":"application/octet-stream", ".hdr":"application/octet-stream", ".ktx2":"image/ktx2", ".woff2":"font/woff2"};
+  res.writeHead(200, {"Content-Type":types[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control":"no-cache"});
+  res.end(fs.readFileSync(file));
 });
 server.listen(port, host, () => {
   const addresses = Object.values(os.networkInterfaces()).flat().filter((entry) => entry && entry.family === "IPv4" && !entry.internal).map((entry) => entry.address);

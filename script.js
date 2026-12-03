@@ -12,17 +12,11 @@ const $ = (selector) => document.querySelector(selector);
 const money = (value) => `₹${Number(value).toLocaleString("en-IN")}`;
 const showToast = (message) => { const toast = $("#toast"); toast.textContent = message; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2600); };
 const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-const heroSlides = [
-  {title:"YOUR FANDOM.<br><em>YOUR</em> SPACE.",description:"Iconic characters, rare finds, and everyday pieces for the collectors shaping their own universe.",series:"NARUTO / NEW ARRIVAL",eyebrow:"FEATURED DROP",name:"NARUTO UZUMAKI",type:"SAGE MODE RESIN FIGURE",price:"₹1,899",productId:1,offer:"FREE SHIPPING OVER ₹999"},
-  {title:"WEAR YOUR<br><em>FANDOM</em>.",description:"Everyday pieces with main-character energy, made for the streets, shelves, and scenes you create.",series:"JUJUTSU KAISEN / LIMITED",eyebrow:"LIMITED EDITION",name:"SATORU GOJO",type:"CURSED ENERGY TEE",price:"₹1,199",productId:6,offer:"LIMITED DROP · LOW STOCK"},
-  {title:"COLLECT<br><em>THE MOMENT.</em>",description:"Bring the worlds you love home with carefully selected figures and accessories built for display.",series:"DRAGON BALL / ICONIC",eyebrow:"COLLECTOR FAVOURITE",name:"SON GOKU",type:"SUPER SAIYAN FIGURE",price:"₹3,499",productId:3,offer:"COD AVAILABLE PAN INDIA"}
-];
-let activeHeroSlide = 0;
-let heroTimer;
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  document.body.classList.toggle("dark", theme === "dark");
-  document.body.classList.toggle("light-mode", theme === "light");
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.content = theme === "dark" ? "#120f0d" : "#f3ece2";
+  document.dispatchEvent(new CustomEvent("kage:theme", {detail:theme}));
   const button = $("#themeToggle");
   if (button) {
     const nextTheme = theme === "dark" ? "light" : "dark";
@@ -34,9 +28,10 @@ function applyTheme(theme) {
 }
 function initTheme() {
   const savedTheme = localStorage.getItem("kage-theme");
-  applyTheme(savedTheme || (systemTheme.matches ? "dark" : "light"));
-  systemTheme.addEventListener("change", (event) => {
-    if (!localStorage.getItem("kage-theme")) applyTheme(event.matches ? "dark" : "light");
+  const lightScheme = window.matchMedia("(prefers-color-scheme: light)");
+  applyTheme(savedTheme || (lightScheme.matches ? "light" : "dark"));
+  lightScheme.addEventListener("change", (event) => {
+    if (!localStorage.getItem("kage-theme")) applyTheme(event.matches ? "light" : "dark");
   });
   $("#themeToggle").addEventListener("click", () => {
     const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -44,40 +39,19 @@ function initTheme() {
     applyTheme(theme);
   });
 }
-function renderHeroSlide(index, resetTimer = true) {
-  activeHeroSlide = (index + heroSlides.length) % heroSlides.length;
-  const slide = heroSlides[activeHeroSlide];
-  $("#heroTitle").innerHTML = slide.title;
-  $("#heroDescription").textContent = slide.description;
-  $("#heroProductEyebrow").textContent = slide.eyebrow;
-  $("#heroProductName").textContent = slide.name;
-  $("#heroProductType").textContent = slide.type;
-  $("#heroProductPrice").textContent = slide.price;
-  $("#heroProductAdd").dataset.add = slide.productId;
-  $("#heroOffer").textContent = slide.offer;
-  $("#heroArt").dataset.slide = activeHeroSlide;
-  $("#heroArt").setAttribute("aria-label", `${slide.series} campaign`);
-  document.querySelectorAll(".hero-dots button").forEach((dot) => { const selected = Number(dot.dataset.slide) === activeHeroSlide; dot.classList.toggle("active", selected); dot.setAttribute("aria-current", selected ? "true" : "false"); });
-  if (resetTimer) startHeroTimer();
+function setMenu(open) {
+  $("#categoryNav").classList.toggle("open", open);
+  $("#menuToggle").setAttribute("aria-expanded", String(open));
+  $("#menuToggle").setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  document.body.style.overflow = open ? "hidden" : "";
 }
-function startHeroTimer() {
-  clearInterval(heroTimer);
-  heroTimer = setInterval(() => renderHeroSlide(activeHeroSlide + 1, false), 6500);
-}
-function initHeroSlider() {
-  $("#heroPrevious").addEventListener("click", () => renderHeroSlide(activeHeroSlide - 1));
-  $("#heroNext").addEventListener("click", () => renderHeroSlide(activeHeroSlide + 1));
-  document.querySelectorAll(".hero-dots button").forEach((dot) => dot.addEventListener("click", () => renderHeroSlide(Number(dot.dataset.slide))));
-  const hero = $(".hero"); let startX = 0;
-  hero.addEventListener("pointerdown", (event) => { startX = event.clientX; hero.setPointerCapture(event.pointerId); });
-  hero.addEventListener("pointerup", (event) => { const distance = event.clientX - startX; if (Math.abs(distance) > 45) renderHeroSlide(activeHeroSlide + (distance < 0 ? 1 : -1)); });
-  hero.addEventListener("mouseenter", () => clearInterval(heroTimer));
-  hero.addEventListener("mouseleave", startHeroTimer);
-  hero.addEventListener("focusin", () => clearInterval(heroTimer));
-  hero.addEventListener("focusout", startHeroTimer);
-  hero.addEventListener("keydown", (event) => { if (event.key === "ArrowLeft") renderHeroSlide(activeHeroSlide - 1); if (event.key === "ArrowRight") renderHeroSlide(activeHeroSlide + 1); });
-  hero.tabIndex = 0;
-  renderHeroSlide(0);
+function initHeader() {
+  const header = $("#siteHeader"); const intro = $("#intro");
+  const update = () => header.classList.toggle("is-solid", window.scrollY > intro.offsetHeight - window.innerHeight * 1.05);
+  update(); window.addEventListener("scroll", update, {passive:true}); window.addEventListener("resize", update);
+  $("#categoryNav").addEventListener("click", (event) => { if (event.target.closest("a")) setMenu(false); });
+  document.querySelectorAll("[data-contact]").forEach((link) => link.addEventListener("click", (event) => { event.preventDefault(); setMenu(false); openSupport(); }));
+  document.querySelectorAll("[data-account]").forEach((link) => link.addEventListener("click", (event) => { event.preventDefault(); openAccount(); }));
 }
 
 async function loadProducts() {
@@ -204,7 +178,7 @@ $("#mobileSearchInput").addEventListener("input", (event) => { query = event.tar
 $("#sortSelect").addEventListener("change", (event) => { sort = event.target.value; renderProducts(); });
 $("#openCart").addEventListener("click", openCart); $("#closeCart").addEventListener("click", closeCart); $("#backdrop").addEventListener("click", closeCart);
 $("#wishlistButton").addEventListener("click", openWishlist); $("#mobileWishlist").addEventListener("click", openWishlist); $("#closeWishlist").addEventListener("click", closeWishlist);
-$("#menuToggle").addEventListener("click", () => $("#categoryNav").classList.toggle("open"));
+$("#menuToggle").addEventListener("click", () => setMenu(!$("#categoryNav").classList.contains("open")));
 $("#scrollLeft").addEventListener("click", () => $("#franchiseRow").scrollBy({left:-300, behavior:"smooth"})); $("#scrollRight").addEventListener("click", () => $("#franchiseRow").scrollBy({left:300, behavior:"smooth"}));
 $("#closeCheckout").addEventListener("click", () => $("#checkoutModal").classList.remove("open")); $(".checkout-button").addEventListener("click", openCheckout);
 $("#accountButton").addEventListener("click", openAccount); $("#closeAccount").addEventListener("click", closeAccount);
@@ -214,12 +188,13 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if ($("#wishlistModal").classList.contains("open")) closeWishlist();
     if ($("#cartDrawer").classList.contains("open")) closeCart();
+    if ($("#categoryNav").classList.contains("open")) setMenu(false);
+    document.querySelectorAll(".modal.open").forEach((modal) => { if (modal.id !== "wishlistModal") { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); } });
   }
 });
-document.querySelectorAll(".footer-column a").forEach((link) => { if (link.textContent.toLowerCase().includes("contact")) link.addEventListener("click", (event) => { event.preventDefault(); openSupport(); }); });
 $("#mobileCart").addEventListener("click", openCart);
 $("#mobileAccount").addEventListener("click", openAccount);
-$("#mobileMenu").addEventListener("click", () => $("#categoryNav").classList.toggle("open"));
+$("#mobileMenu").addEventListener("click", () => setMenu(!$("#categoryNav").classList.contains("open")));
 document.addEventListener("submit", async (event) => {
   if (event.target.id === "authForm") {
     event.preventDefault(); const data = Object.fromEntries(new FormData(event.target)); const mode = data.name ? "register" : "login"; const message = $("#authMessage"); const button = event.target.querySelector("button"); button.disabled = true;
@@ -235,4 +210,4 @@ document.addEventListener("submit", async (event) => {
   }
 });
 $("#newsletterForm").addEventListener("submit", async (event) => { event.preventDefault(); const email = $("#emailInput").value; const message = $("#newsletterMessage"); try { const response = await fetch(`${API_BASE}/newsletter`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email})}); const result = await response.json(); if (!response.ok) throw new Error(result.error); message.textContent = result.message; event.target.reset(); } catch (error) { message.textContent = error.message; } });
-initTheme(); initHeroSlider(); renderCart(); loadProducts(); refreshUser();
+initTheme(); initHeader(); renderCart(); loadProducts(); refreshUser();
