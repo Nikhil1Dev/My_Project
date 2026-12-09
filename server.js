@@ -15,14 +15,19 @@ const reviewsPath = path.join(dataDir, "reviews.json");
 const messagesPath = path.join(dataDir, "messages.json");
 const port = process.env.PORT || 3000;
 const host = process.env.HOST || "0.0.0.0";
+const storefrontPreview = process.env.STOREFRONT_PREVIEW === "1";
+const previewFiles = new Set(["index.html", "manifest.json", "scene.js", "script.js", "styles.css"]);
+const previewApi = new Set(["/api/products", "/api/delivery-options"]);
 const ensureFile = (file, fallback) => { if (!fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(fallback, null, 2)); };
-fs.mkdirSync(dataDir, {recursive:true});
-ensureFile(subscribersPath, []);
-ensureFile(ordersPath, []);
-ensureFile(usersPath, []);
-ensureFile(sessionsPath, {});
-ensureFile(reviewsPath, []);
-ensureFile(messagesPath, []);
+if (!storefrontPreview) {
+  fs.mkdirSync(dataDir, {recursive:true});
+  ensureFile(subscribersPath, []);
+  ensureFile(ordersPath, []);
+  ensureFile(usersPath, []);
+  ensureFile(sessionsPath, {});
+  ensureFile(reviewsPath, []);
+  ensureFile(messagesPath, []);
+}
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const writeJson = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, 2));
 const send = (res, status, payload, type = "application/json") => { const origin = res.req.headers.origin; const headers = {"Content-Type":type, "Access-Control-Allow-Credentials":"true"}; if (origin) headers["Access-Control-Allow-Origin"] = origin; res.writeHead(status, headers); res.end(type === "application/json" ? JSON.stringify(payload) : payload); };
@@ -51,6 +56,10 @@ const setSessionCookie = (res, token, maxAge = 60 * 60 * 24 * 30) =>
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
+  if (storefrontPreview && url.pathname.startsWith("/api/")) {
+    const publicRequest = url.pathname === "/api/health" || previewApi.has(url.pathname) || /^\/api\/products\/\d+(\/reviews)?$/.test(url.pathname);
+    if (req.method !== "GET" || !publicRequest) return send(res, 403, {error:"This feature is unavailable in the storefront preview."});
+  }
   if (req.method === "OPTIONS") { res.writeHead(204, {"Access-Control-Allow-Origin": req.headers.origin || "*", "Access-Control-Allow-Credentials":"true", "Access-Control-Allow-Headers":"Content-Type", "Access-Control-Allow-Methods":"GET,POST,OPTIONS"}); return res.end(); }
   if (url.pathname === "/api/health") return send(res, 200, {status:"ok", service:"kage-api"});
   if (url.pathname === "/api/products" && req.method === "GET") return send(res, 200, readJson(productsPath));
@@ -134,10 +143,15 @@ const server = http.createServer(async (req, res) => {
   }
   const requested = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
   const file = path.resolve(root, requested);
+  if (!previewFiles.has(requested) && !file.startsWith(path.join(root, "assets") + path.sep)) return send(res, 404, {error:"Not found"});
   const blocked = file === path.join(root, "server.js") || file.startsWith(dataDir + path.sep) || file.startsWith(path.join(root, ".git") + path.sep);
   if (!file.startsWith(root + path.sep) || blocked || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, {error:"Not found"});
   const types = {".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".mjs":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".json":"application/json", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".webp":"image/webp", ".avif":"image/avif", ".glb":"model/gltf-binary", ".gltf":"model/gltf+json", ".bin":"application/octet-stream", ".hdr":"application/octet-stream", ".ktx2":"image/ktx2", ".woff2":"font/woff2"};
   res.writeHead(200, {"Content-Type":types[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control":"no-cache"});
+  if (storefrontPreview && requested === "index.html") {
+    const html = fs.readFileSync(file, "utf8").replace("<body>", '<body data-storefront-preview>');
+    return res.end(html);
+  }
   res.end(fs.readFileSync(file));
 });
 server.listen(port, host, () => {

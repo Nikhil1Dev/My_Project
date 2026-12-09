@@ -1,1 +1,7 @@
 server.log
+/.wrangler/
+/dist/cloudflare/
+/dist/store/
+/node_modules/
+/.dev.vars*
+/.env*

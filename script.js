@@ -1,4 +1,5 @@
 const API_BASE = window.location.protocol === "file:" ? "http://localhost:3000/api" : "/api";
+const storefrontPreview = document.body.hasAttribute("data-storefront-preview");
 let products = [];
 let activeFilter = "all";
 let query = "";
@@ -6,7 +7,14 @@ let sort = "featured";
 let cart = JSON.parse(localStorage.getItem("kage-cart") || "[]");
 let wishlist = new Set(JSON.parse(localStorage.getItem("kage-wishlist") || "[]"));
 let recentlyViewed = JSON.parse(localStorage.getItem("kage-recent") || "[]");
-let currentUser = JSON.parse(localStorage.getItem("kage-user") || "null");
+const cloudStore = document.body.hasAttribute("data-cloud-store");
+const signedPage = cloudStore && location.pathname === "/account/shop";
+const accountApi = cloudStore ? "/account/api" : API_BASE;
+let currentUser = null;
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function enterAccount(view) { location.assign("/account/shop?view=" + view); }
 let wishlistOpener = null;
 const $ = (selector) => document.querySelector(selector);
 const money = (value) => `₹${Number(value).toLocaleString("en-IN")}`;
@@ -59,6 +67,13 @@ async function loadProducts() {
     const response = await fetch(`${API_BASE}/products`);
     if (!response.ok) throw new Error("Catalog unavailable");
     products = await response.json();
+    if (cloudStore) {
+      cart = cart.flatMap(item => {
+        const product = products.find(p => p.id === item.id);
+        return product ? [{...product,quantity:item.quantity}] : [];
+      });
+      renderCart();
+    }
     renderProducts();
     renderWishlist();
   } catch (error) {
@@ -72,8 +87,8 @@ function renderProducts() {
   if (sort === "price-high") filtered = filtered.sort((a, b) => b.price - a.price);
   $("#emptyState").style.display = filtered.length ? "none" : "block";
   $("#productGrid").innerHTML = filtered.map((product) => `<article class="product-card">
-    <div class="product-image"><img src="${product.image}" alt="${product.character} from ${product.series}" loading="lazy"><span class="badge">${product.badge}</span><button class="quick-view" data-view="${product.id}">QUICK VIEW</button><button class="wish ${wishlist.has(product.id) ? "saved" : ""}" data-wish="${product.id}" aria-label="${wishlist.has(product.id) ? "Remove from" : "Add to"} wishlist" aria-pressed="${wishlist.has(product.id)}">${wishlist.has(product.id) ? "♥" : "♡"}</button></div>
-    <div class="product-info"><h3>${product.name}</h3><p>${product.character} · ${product.type}</p><span class="price">${money(product.price)} <del class="old-price">${money(product.old)}</del></span></div><button class="button button-red add-button" data-add="${product.id}">ADD TO BAG <span>+</span></button>
+    <div class="product-image"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.character)} from ${escapeHtml(product.series)}" loading="lazy"><span class="badge">${escapeHtml(product.badge)}</span><button class="quick-view" data-view="${escapeHtml(product.id)}">QUICK VIEW</button><button class="wish ${wishlist.has(product.id) ? "saved" : ""}" data-wish="${escapeHtml(product.id)}" aria-label="${wishlist.has(product.id) ? "Remove from" : "Add to"} wishlist" aria-pressed="${wishlist.has(product.id)}">${wishlist.has(product.id) ? "♥" : "♡"}</button></div>
+    <div class="product-info"><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(product.character)} · ${escapeHtml(product.type)}</p><span class="price">${money(product.price)} ${product.old > product.price ? `<del class="old-price">${money(product.old)}</del>` : ""}</span></div><button class="button button-red add-button" data-add="${escapeHtml(product.id)}" ${product.stock === 0 ? "disabled" : ""}>${product.stock === 0 ? "SOLD OUT" : "ADD TO BAG"} <span>+</span></button>
   </article>`).join("");
 }
 
@@ -91,12 +106,12 @@ function updateCounts() {
   localStorage.setItem("kage-wishlist", JSON.stringify([...wishlist]));
 }
 function renderCart() {
-  $("#cartItems").innerHTML = cart.length ? cart.map((item) => `<div class="cart-line"><img src="${item.image}" alt=""><div class="cart-line-details"><h4>${item.name}</h4><p>${money(item.price)} each</p><div class="quantity-control" aria-label="Quantity for ${item.name}"><button type="button" data-quantity="${item.id}" data-delta="-1" aria-label="Decrease quantity">−</button><span>${item.quantity}</span><button type="button" data-quantity="${item.id}" data-delta="1" aria-label="Increase quantity">+</button></div><button class="remove-line" data-remove="${item.id}">Remove</button></div></div>`).join("") : '<p class="cart-empty">Your bag is waiting for its first adventure.</p>';
+  $("#cartItems").innerHTML = cart.length ? cart.map((item) => `<div class="cart-line"><img src="${escapeHtml(item.image)}" alt=""><div class="cart-line-details"><h4>${escapeHtml(item.name)}</h4><p>${money(item.price)} each</p><div class="quantity-control" aria-label="Quantity for ${escapeHtml(item.name)}"><button type="button" data-quantity="${escapeHtml(item.id)}" data-delta="-1" aria-label="Decrease quantity">−</button><span>${escapeHtml(item.quantity)}</span><button type="button" data-quantity="${escapeHtml(item.id)}" data-delta="1" aria-label="Increase quantity">+</button></div><button class="remove-line" data-remove="${escapeHtml(item.id)}">Remove</button></div></div>`).join("") : '<p class="cart-empty">Your bag is waiting for its first adventure.</p>';
   updateCounts(); saveCart();
 }
 function renderWishlist() {
   const savedProducts = products.filter((product) => wishlist.has(product.id));
-  $("#wishlistItems").innerHTML = savedProducts.length ? savedProducts.map((product) => `<article class="wishlist-item"><img src="${product.image}" alt="${product.character} from ${product.series}" loading="lazy"><div class="wishlist-item-info"><h3>${product.name}</h3><span>${money(product.price)}</span><div><button class="wishlist-view" data-view="${product.id}">QUICK VIEW</button><button class="wishlist-remove" data-wish="${product.id}">REMOVE</button></div></div><button class="button button-red wishlist-add" data-add="${product.id}">ADD TO BAG <span>+</span></button></article>`).join("") : '<p class="wishlist-empty">Your wishlist is empty. Save pieces you love and they’ll be waiting here.</p>';
+  $("#wishlistItems").innerHTML = savedProducts.length ? savedProducts.map((product) => `<article class="wishlist-item"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.character)} from ${escapeHtml(product.series)}" loading="lazy"><div class="wishlist-item-info"><h3>${escapeHtml(product.name)}</h3><span>${money(product.price)}</span><div><button class="wishlist-view" data-view="${escapeHtml(product.id)}">QUICK VIEW</button><button class="wishlist-remove" data-wish="${escapeHtml(product.id)}">REMOVE</button></div></div><button class="button button-red wishlist-add" data-add="${escapeHtml(product.id)}" ${product.stock === 0 ? "disabled" : ""}>${product.stock === 0 ? "SOLD OUT" : "ADD TO BAG"} <span>+</span></button></article>`).join("") : '<p class="wishlist-empty">Your wishlist is empty. Save pieces you love and they’ll be waiting here.</p>';
 }
 function openCart() { $("#cartDrawer").classList.add("open"); $("#backdrop").classList.add("open"); }
 function closeCart() { $("#cartDrawer").classList.remove("open"); $("#backdrop").classList.remove("open"); }
@@ -118,11 +133,19 @@ function closeWishlist() {
   else $("#wishlistButton").focus();
   wishlistOpener = null;
 }
-function openCheckout() { if (!cart.length) return showToast("Add a collectible before checking out."); $("#checkoutModal").classList.add("open"); $("#checkoutModal").setAttribute("aria-hidden", "false"); closeCart(); }
-function openSupport() { $("#supportModal").classList.add("open"); $("#supportModal").setAttribute("aria-hidden", "false"); }
+function openCheckout() { if (cloudStore && cart.length && !signedPage) return enterAccount("checkout"); if (storefrontPreview) return showToast("Checkout is unavailable in this storefront preview."); if (!cart.length) return showToast("Add a collectible before checking out."); $("#checkoutModal").classList.add("open"); $("#checkoutModal").setAttribute("aria-hidden", "false"); closeCart(); }
+function openSupport() { if (storefrontPreview) return showToast("Contact is unavailable in this storefront preview."); $("#supportModal").classList.add("open"); $("#supportModal").setAttribute("aria-hidden", "false"); }
 function renderAccount() {
   if (currentUser) {
-    $("#accountContent").innerHTML = `<span class="eyebrow">YOUR KAGE ACCOUNT</span><h2>WELCOME,<br><em>${currentUser.name.split(" ")[0].toUpperCase()}.</em></h2><p class="account-email">${currentUser.email}</p><div class="account-panel"><strong>MEMBER SINCE</strong><span>${new Date(currentUser.createdAt || Date.now()).toLocaleDateString("en-IN", {month:"long", year:"numeric"})}</span></div><div class="account-orders"><div class="account-orders-head"><strong>ORDER HISTORY</strong><span id="orderCount">Loading...</span></div><div id="orderHistory"><small>Loading your orders...</small></div></div><button class="button button-red" id="logoutButton">LOG OUT <span>↗</span></button>`;
+    $("#accountContent").innerHTML = `<span class="eyebrow">YOUR KAGE ACCOUNT</span><h2>WELCOME,<br><em>${escapeHtml(currentUser.name.split(" ")[0].toUpperCase())}.</em></h2><p class="account-email">${escapeHtml(currentUser.email)}</p><div class="account-panel"><strong>MEMBER SINCE</strong><span>${new Date(currentUser.createdAt || Date.now()).toLocaleDateString("en-IN", {month:"long", year:"numeric"})}</span></div><div class="account-orders"><div class="account-orders-head"><strong>ORDER HISTORY</strong><span id="orderCount">Loading...</span></div><div id="orderHistory"><small>Loading your orders...</small></div></div><button class="button button-red" id="logoutButton">LOG OUT <span>↗</span></button>`;
+    if (cloudStore) {
+      $("#accountContent .account-panel").remove();
+      if (currentUser.seller) {
+        const link = document.createElement("a");
+        link.href = "/account/seller"; link.className = "button button-red"; link.textContent = "Manage store";
+        $("#logoutButton").before(link);
+      }
+    }
     loadOrderHistory();
   } else {
     $("#accountContent").innerHTML = `<div class="auth-tabs"><button class="active" data-auth-tab="login">LOG IN</button><button data-auth-tab="register">CREATE ACCOUNT</button></div><div id="authFormWrap">${authForm("login")}</div>`;
@@ -130,31 +153,37 @@ function renderAccount() {
   async function loadOrderHistory() {
     const target = $("#orderHistory"); const count = $("#orderCount");
     try {
-      const response = await fetch(`${API_BASE}/orders`, {credentials:"include"}); if (!response.ok) throw new Error("Unable to load orders.");
+      const response = await fetch(`${accountApi}/orders`, {credentials:"include"}); if (!response.ok) throw new Error("Unable to load orders.");
       const orders = await response.json(); count.textContent = `${orders.length} order${orders.length === 1 ? "" : "s"}`;
-      target.innerHTML = orders.length ? orders.slice(0, 4).map((order) => `<div class="order-row"><span><strong>${order.orderId}</strong><small>${new Date(order.createdAt).toLocaleDateString("en-IN")}</small></span><b>${money(order.total)}</b><em>${order.status}</em></div>`).join("") : "<small>No orders yet. Your next drop belongs here.</small>";
-    } catch (error) { count.textContent = ""; target.innerHTML = `<small>${error.message}</small>`; }
+      target.innerHTML = orders.length ? orders.map((order) => `<div class="order-row"><span><strong>${escapeHtml(order.orderId)}</strong><small>${new Date(order.createdAt).toLocaleDateString("en-IN")}</small></span><b>${money(order.total)}</b><em>${escapeHtml(order.status)}</em></div>`).join("") : "<small>No orders yet. Your next drop belongs here.</small>";
+    } catch (error) { count.textContent = ""; target.textContent = error.message; }
   }
 }
 function authForm(mode) {
   return `<span class="eyebrow">${mode === "login" ? "WELCOME BACK" : "JOIN THE INNER CIRCLE"}</span><h2>${mode === "login" ? "LOG IN TO<br><em>YOUR WORLD.</em>" : "MAKE IT<br><em>OFFICIAL.</em>"}</h2><form id="authForm"><input name="name" placeholder="Full name" ${mode === "login" ? "class=\"hidden-field\"" : "required"}><input name="email" type="email" placeholder="Email address" required><input name="password" type="password" placeholder="Password (8+ characters)" minlength="8" required><button class="button button-red" type="submit">${mode === "login" ? "LOG IN" : "CREATE ACCOUNT"} <span>↗</span></button><small id="authMessage"></small></form>`;
 }
-function openAccount() { renderAccount(); $("#accountModal").classList.add("open"); }
+function openAccount() { if (cloudStore && (!signedPage || !currentUser)) return enterAccount("account"); if (storefrontPreview) return showToast("Accounts are unavailable in this storefront preview."); renderAccount(); $("#accountModal").classList.add("open"); }
 function closeAccount() { $("#accountModal").classList.remove("open"); }
 async function refreshUser() {
-  try { const response = await fetch(`${API_BASE}/auth/me`, {credentials:"include"}); if (response.ok) { currentUser = await response.json(); localStorage.setItem("kage-user", JSON.stringify(currentUser)); } } catch {}
+  if (cloudStore && !signedPage) return;
+  try {
+    const response = await fetch(cloudStore ? "/account/api/me" : API_BASE + "/auth/me", {credentials:"same-origin"});
+    currentUser = response.ok ? await response.json() : null;
+  } catch { currentUser = null; }
   $("#accountDot").classList.toggle("visible", Boolean(currentUser));
 }
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
   const add = event.target.closest("[data-add]"), wish = event.target.closest("[data-wish]"), remove = event.target.closest("[data-remove]"), quantity = event.target.closest("[data-quantity]"), filter = event.target.closest("[data-filter]"), view = event.target.closest("[data-view]");
-  if (add) { const product = products.find((item) => item.id === Number(add.dataset.add)); if (!product) return; const existing = cart.find((item) => item.id === product.id); existing ? existing.quantity++ : cart.push({...product, quantity:1}); if ($("#wishlistModal").classList.contains("open")) closeWishlist(); renderCart(); openCart(); showToast(`${product.name} added to your bag`); }
+  if (add) { const product = products.find((item) => item.id === Number(add.dataset.add)); if (!product) return; if (product.stock === 0) return showToast("This item is sold out."); const existing = cart.find((item) => item.id === product.id); if (existing && existing.quantity >= product.stock) return showToast("No more stock available."); existing ? existing.quantity++ : cart.push({...product, quantity:1}); if ($("#wishlistModal").classList.contains("open")) closeWishlist(); renderCart(); openCart(); showToast(`${product.name} added to your bag`); }
   if (wish) { const id = Number(wish.dataset.wish); wishlist.has(id) ? wishlist.delete(id) : wishlist.add(id); renderProducts(); updateCounts(); renderWishlist(); showToast(wishlist.has(id) ? "Saved to your wishlist" : "Removed from wishlist"); }
   if (remove) { cart = cart.filter((item) => item.id !== Number(remove.dataset.remove)); renderCart(); }
   if (quantity) {
     const item = cart.find((entry) => entry.id === Number(quantity.dataset.quantity));
     if (item) {
       const nextQuantity = item.quantity + Number(quantity.dataset.delta);
+      const available = products.find(product => product.id === item.id)?.stock;
+      if (Number(quantity.dataset.delta) > 0 && nextQuantity > available) return showToast("No more stock available.");
       cart = nextQuantity > 0 ? cart.map((entry) => entry.id === item.id ? {...entry, quantity:nextQuantity} : entry) : cart.filter((entry) => entry.id !== item.id);
       renderCart();
     }
@@ -165,13 +194,13 @@ document.addEventListener("click", (event) => {
     if (!product) return;
     if ($("#wishlistModal").classList.contains("open")) closeWishlist();
     recentlyViewed = [product.id, ...recentlyViewed.filter((id) => id !== product.id)].slice(0, 4); localStorage.setItem("kage-recent", JSON.stringify(recentlyViewed));
-    $("#productModalContent").innerHTML = `<div class="product-modal-layout"><img src="${product.image}" alt="${product.character} from ${product.series}"><div><span class="eyebrow">${product.series} / ${product.type}</span><h2>${product.name}</h2><p class="modal-description">Official character reference: ${product.character}. A collector-ready piece designed to bring your favourite universe into your space. Carefully packed and shipped across India.</p><strong class="modal-price">${money(product.price)}</strong><button class="button button-red modal-add" data-add="${product.id}">ADD TO BAG <span>+</span></button><small>COD available · Free shipping over ₹999</small><div class="review-summary" id="reviewSummary">Loading collector reviews...</div></div></div>`;
+    $("#productModalContent").innerHTML = `<div class="product-modal-layout"><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.character)} from ${escapeHtml(product.series)}"><div><span class="eyebrow">${escapeHtml(product.series)} / ${escapeHtml(product.type)}</span><h2>${escapeHtml(product.name)}</h2><p class="modal-description">Official character reference: ${escapeHtml(product.character)}. A collector-ready piece designed to bring your favourite universe into your space. Carefully packed and shipped across India.</p><strong class="modal-price">${money(product.price)}</strong><button class="button button-red modal-add" data-add="${escapeHtml(product.id)}" ${product.stock === 0 ? "disabled" : ""}>${product.stock === 0 ? "SOLD OUT" : "ADD TO BAG"} <span>+</span></button><small>COD available · Free shipping over ₹999</small><div class="review-summary" id="reviewSummary">Loading collector reviews...</div></div></div>`;
     $("#productModal").classList.add("open"); $("#productModal").setAttribute("aria-hidden", "false");
-    fetch(`${API_BASE}/products/${product.id}/reviews`).then((response) => response.json()).then((reviews) => { const target = $("#reviewSummary"); if (target) target.innerHTML = reviews.length ? `<strong>★★★★★ ${reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length}/5</strong><span>${reviews[0].text}</span>` : "<span>Be the first collector to review this drop.</span>"; }).catch(() => {});
+    fetch(`${API_BASE}/products/${escapeHtml(product.id)}/reviews`).then((response) => response.json()).then((reviews) => { const target = $("#reviewSummary"); if (target) target.innerHTML = reviews.length ? `<strong>★★★★★ ${reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length}/5</strong><span>${escapeHtml(reviews[0].text)}</span>` : "<span>Be the first collector to review this drop.</span>"; }).catch(() => {});
   }
   const authTab = event.target.closest("[data-auth-tab]");
   if (authTab) { document.querySelectorAll("[data-auth-tab]").forEach((item) => item.classList.toggle("active", item === authTab)); $("#authFormWrap").innerHTML = authForm(authTab.dataset.authTab); }
-  if (event.target.closest("#logoutButton")) { fetch(`${API_BASE}/auth/logout`, {method:"POST", credentials:"include"}); currentUser = null; localStorage.removeItem("kage-user"); renderAccount(); refreshUser(); showToast("You are logged out"); }
+  if (event.target.closest("#logoutButton")) { if (cloudStore) { try { const reply = await fetch("/account/api/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}); if (!reply.ok && reply.status !== 401) throw new Error(); location.assign("/"); } catch { showToast("Could not sign out. Try again."); } return; } fetch(`${API_BASE}/auth/logout`, {method:"POST", credentials:"include"}); currentUser = null; localStorage.removeItem("kage-user"); renderAccount(); refreshUser(); showToast("You are logged out"); }
 });
 $("#searchInput").addEventListener("input", (event) => { query = event.target.value.trim(); renderProducts(); });
 $("#mobileSearchInput").addEventListener("input", (event) => { query = event.target.value.trim(); $("#searchInput").value = query; renderProducts(); });
@@ -198,11 +227,27 @@ $("#mobileMenu").addEventListener("click", () => setMenu(!$("#categoryNav").clas
 document.addEventListener("submit", async (event) => {
   if (event.target.id === "authForm") {
     event.preventDefault(); const data = Object.fromEntries(new FormData(event.target)); const mode = data.name ? "register" : "login"; const message = $("#authMessage"); const button = event.target.querySelector("button"); button.disabled = true;
-    try { const response = await fetch(`${API_BASE}/auth/${mode}`, {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify(data)}); const result = await response.json(); if (!response.ok) throw new Error(result.error); currentUser = result.user; localStorage.setItem("kage-user", JSON.stringify(currentUser)); closeAccount(); refreshUser(); showToast(`Welcome${currentUser.name ? `, ${currentUser.name.split(" ")[0]}` : ""}!`); } catch (error) { message.textContent = error.message; } finally { button.disabled = false; }
+    try { const response = await fetch(`${API_BASE}/auth/${mode}`, {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify(data)}); const result = await response.json(); if (!response.ok) throw new Error(result.error); currentUser = result.user; closeAccount(); refreshUser(); showToast(`Welcome${currentUser.name ? `, ${currentUser.name.split(" ")[0]}` : ""}!`); } catch (error) { message.textContent = error.message; } finally { button.disabled = false; }
   }
   if (event.target.id === "checkoutForm") {
     event.preventDefault(); const form = new FormData(event.target); const button = event.target.querySelector("button"); button.disabled = true;
-    try { const response = await fetch(`${API_BASE}/orders`, {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify({customer:Object.fromEntries(form), coupon:form.get("coupon"), items:cart})}); const result = await response.json(); if (!response.ok) throw new Error(result.error); cart = []; renderCart(); $("#checkoutModal").classList.remove("open"); event.target.reset(); showToast(`${result.orderId} confirmed${result.discount ? ` · ${money(result.discount)} saved` : ""}`); } catch (error) { showToast(error.message); } finally { button.disabled = false; }
+    try {
+      const {coupon, deliveryMethod, paymentMethod, ...customer} = Object.fromEntries(form);
+      const items = cart.map(({id,quantity}) => ({id,quantity}));
+      const payload = JSON.stringify({customer,coupon,deliveryMethod,paymentMethod,items});
+      const digest = cloudStore && await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload + currentUser?.id));
+      const hash = digest ? Array.from(new Uint8Array(digest)).join("-") : "";
+      const attempt = JSON.parse(sessionStorage.getItem("kage-attempt") || "null");
+      const key = attempt?.hash === hash ? attempt.key : (cloudStore ? crypto.randomUUID() : "local");
+      sessionStorage.setItem("kage-attempt",JSON.stringify({hash,key}));
+      const response = await fetch(accountApi + "/orders", {method:"POST", headers:{"Content-Type":"application/json","Idempotency-Key":key},body:payload});
+      if (cloudStore && (response.redirected || response.status === 401)) return enterAccount("checkout");
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      sessionStorage.removeItem("kage-attempt"); cart = []; renderCart();
+      $("#checkoutModal").classList.remove("open"); event.target.reset(); loadProducts();
+      showToast("Order confirmed · " + money(result.total));
+    } catch (error) { showToast(error.message); } finally { button.disabled = false; }
   }
   if (event.target.id === "supportForm") {
     event.preventDefault(); const message = $("#supportMessage"); const button = event.target.querySelector("button"); button.disabled = true;
@@ -210,4 +255,16 @@ document.addEventListener("submit", async (event) => {
   }
 });
 $("#newsletterForm").addEventListener("submit", async (event) => { event.preventDefault(); const email = $("#emailInput").value; const message = $("#newsletterMessage"); try { const response = await fetch(`${API_BASE}/newsletter`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email})}); const result = await response.json(); if (!response.ok) throw new Error(result.error); message.textContent = result.message; event.target.reset(); } catch (error) { message.textContent = error.message; } });
-initTheme(); initHeader(); renderCart(); loadProducts(); refreshUser();
+if (storefrontPreview) {
+  const notice = document.createElement("p");
+  notice.textContent = "Newsletter sign-ups are unavailable in this storefront preview.";
+  $("#newsletterForm").replaceWith(notice);
+}
+initTheme(); initHeader(); renderCart(); loadProducts();
+if (!storefrontPreview) refreshUser().then(() => {
+  if (!signedPage) return;
+  if (!currentUser) return showToast("Sign-in expired. Reload this page to continue.");
+  const view = new URLSearchParams(location.search).get("view");
+  if (view === "checkout") openCheckout();
+  if (view === "account") openAccount();
+});

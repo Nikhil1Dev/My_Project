@@ -1,1 +1,21 @@
-{"name":"kage-storefront","version":"1.0.0","private":true,"scripts":{"start":"node server.js","dev":"node server.js","start:lan":"node server.js"}}
+{
+  "name": "kage-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "start:lan": "node server.js",
+    "build:cloudflare": "node cloudflare/build.mjs",
+    "deploy:cloudflare": "npm run build:cloudflare && npx wrangler@4 deploy",
+    "build:store": "node cloudflare/store-build.mjs",
+    "dev:store": "npm run build:store && wrangler d1 migrations apply DB --local --config wrangler.store.jsonc && wrangler dev --config wrangler.store.jsonc",
+    "test:store": "node --test cloudflare/store.test.mjs"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

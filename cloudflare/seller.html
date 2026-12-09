@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage store · KAGE</title><link rel="stylesheet" href="/seller.css"><script type="module" src="/seller.js"></script></head>
+<body><header><a class="brand" href="/">KAGE</a><nav aria-label="Seller navigation"><a href="/cdn-cgi/access/logout">Sign out of seller tools</a><a href="/">Storefront</a></nav></header>
+<main><h1>Manage store</h1>
+<nav aria-label="Dashboard sections"><button id="ordersTab" aria-pressed="true">Incoming orders</button><button id="productsTab" aria-pressed="false">Products and stock</button></nav>
+<p id="notice" role="status" aria-live="polite"></p>
+<section id="orders"><div class="heading"><h2>Orders</h2><button id="refresh">Refresh orders</button></div><div id="orderList"></div>
+<div class="pages"><button id="previous" hidden>Previous page</button><button id="next" hidden>Next page</button></div></section>
+<section id="products" hidden><div class="heading"><h2>Products</h2><button id="add">Add product</button></div>
+<form id="productForm" hidden><h3 id="formTitle">Add product</h3><div class="fields">
+<label>Product name<input name="name" required maxlength="120"></label><label>Character<input name="character" required maxlength="120"></label>
+<label>Series<input name="series" required maxlength="120"></label><label>Collection<select name="category">
+<option value="naruto">Naruto</option><option value="one-piece">One Piece</option><option value="dragon-ball">Dragon Ball</option><option value="pokemon">Pokémon</option><option value="demon-slayer">Demon Slayer</option><option value="jjk">Jujutsu Kaisen</option><option value="marvel">Marvel</option><option value="other">Other</option></select></label>
+<label>Product type<input name="type" required maxlength="120"></label><label>Image URL<input name="image" type="url" required maxlength="1024" placeholder="https://"></label>
+<label>Price (₹)<input name="price" type="number" min="1" max="1000000" required></label><label>Units in stock<input name="stock" type="number" min="0" max="100000" required></label></div>
+<button type="submit">Save product</button> <button type="button" id="cancel">Cancel</button></form>
+<div id="productList"></div></section></main></body></html>

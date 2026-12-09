@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: kage-storefront-preview
+    runtime: node
+    plan: free
+    buildCommand: node --check server.js
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: STOREFRONT_PREVIEW
+        value: "1"
