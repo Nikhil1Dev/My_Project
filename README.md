@@ -1,2 +1,26 @@
-# My_Project
-Something big
+# KAGE storefront
+
+## Local setup
+
+Use Node.js 24.11 or newer. From the My_Project folder run `npm ci`, then `npm start`. Open http://127.0.0.1:3000. The server only listens on loopback in development. Use the same hostname throughout sign-in.
+
+- **Customers** can use the account icon to register with an email address and a password of 15–128 characters. Local development uses unverified test addresses, password hashes and a private SQLite database in `.private`. Use fictional details. These accounts are separate from hosted Supabase accounts.
+- **Seller** setup is a private terminal operation. Run `npm run setup-seller` once. Enter your email and a unique passphrase twice. Password entry is hidden. In your authenticator app, add a time-based entry named KAGE with the displayed setup key. Enter its current six-digit code in the terminal. Clear the terminal and protect your authenticator backup. Sign in at http://127.0.0.1:3000/seller/login with a fresh code. No restart is needed for first setup.
+- There is exactly one seller identity, independent of customer accounts. Registering the same email as a customer never grants seller access. One browser profile holds one active account at a time. Use a separate private window for customer testing.
+- The seller dashboard is read-only and lists up to 100 recent orders. Customer order history is scoped to the signed-in user. Test payments do not transfer money.
+- Run `npm test` to exercise local permissions, session revocation, login throttling, seller MFA, order isolation and mocked Supabase Auth. Tests use temporary storage.
+
+Keep `.private` and `.env` accessible only to you. The seller file contains a password hash and a usable authenticator secret. Do not send it to anyone or include it in a deployment archive. Keep a secure backup. There is no public seller recovery or registration. To rotate a lost factor, move the old file to secure offline storage, rerun setup, replace the hosting secret and restart the server. Changing seller credentials invalidates old seller access on restart.
+
+## Prepare a private hosted test
+
+No external accounts or services are created by this repository. Use different databases, auth projects and seller credentials for testing and production. Only the catalog and review fixtures still come from data/*.json. Other legacy files are unused. No existing customer accounts or orders were migrated.
+
+1. Create a Supabase Free project. In a local test copy of `.env.example` named `.env`, set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. Never use a service-role key here. Restart Node after changing settings.
+2. Enable email and password sign-in and require email confirmation. Set the password policy in Supabase too. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) for recipients outside the project team. Use a service with no billing enabled. Edit both the confirmation and password recovery [email templates](https://supabase.com/docs/guides/auth/auth-email-templates) to include the one-time code `{{ .Token }}`. Enter that code directly in the open account form.
+3. For [Google sign-in](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), configure Google's OAuth client in Supabase. Register the Supabase callback shown in its dashboard with Google. Add the exact storefront return URL ending in `/api/auth/callback` to the Supabase redirect allowlist. Use http://127.0.0.1:3000/api/auth/callback for local testing. Enable GOOGLE_LOGIN only after configuration.
+4. Leave SMS_LOGIN false and the phone provider disabled in Supabase for a zero-spend deployment. [Phone OTP](https://supabase.com/docs/guides/auth/phone-login) needs an SMS provider. Enabling it requires delivery and abuse controls, a hard spending cap and live testing. No custom merging of phone and email accounts is implemented. Orders follow the Supabase user ID.
+5. Use a Node host with HTTPS and a fixed origin. Set NODE_ENV to production, APP_ORIGIN to the canonical HTTPS origin without a trailing slash, and configure the provider settings as hosting secrets. Create a fresh production seller in a separate trusted local checkout and store the contents of its seller.json as the single secret KAGE_SELLER. Exclude all local files, node_modules and .env from deployment. Install with `npm ci` and start with `npm start`.
+6. Set DATABASE_URL to a TLS PostgreSQL direct or **session** pooler URI without query parameters. Use a dedicated database role with permission to own the kage_private schema and its tables. An administrator can create that schema with the app role as owner. Do not expose the schema in the Supabase Data API. The server creates tables and enables row-level security without public policies. The table owner handles application requests, so user isolation relies on server permission checks. Set DATABASE_CA if the host needs the database CA certificate. TLS verification is required.
+7. Preserve Host at the reverse proxy, force HTTPS and rate-limit by real client IP at the edge. The app uses socket IPs and ignores forwarded IP headers, so a shared proxy can cause shared limits. Customer sessions expire after one hour and seller sessions after 30 minutes. Logout revokes the app session. Provider-side account suspension does not immediately revoke an existing app session. App password resets revoke that customer's app sessions.
+8. Before public traffic, test the actual database connection, backups, email confirmation, recovery, OAuth callback, seller MFA, and two different customers' order histories on a private HTTPS deployment. Review SMS costs and provider quotas, and keep simulated payment methods out of real checkout.

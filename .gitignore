@@ -1,1 +1,11 @@
 server.log
+node_modules/
+.private/
+.env*
+!.env.example
+*.sqlite*
+data/users.json
+data/orders.json
+data/sessions.json
+data/messages.json
+data/subscribers.json

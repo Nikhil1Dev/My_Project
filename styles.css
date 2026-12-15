@@ -377,3 +377,8 @@ html[data-theme="light"] .eyebrow{color:var(--accent)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
   .chapter > *{transform:none}
 }
+
+#authForm [data-flow]{min-height:42px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:600 14px var(--body);cursor:pointer}
+#authForm [data-flow]:hover{border-color:var(--accent-2)}
+#authForm p{font-size:14px;color:var(--muted)}
+#authForm button:disabled{opacity:.65;cursor:wait}
