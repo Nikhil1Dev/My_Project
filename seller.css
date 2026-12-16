@@ -1,0 +1,12 @@
+.seller{min-height:100svh;display:grid;place-items:center;padding:20px;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at top left,#411b11,transparent 55%),var(--bg)}
+.seller h1{font:900 clamp(26px,5vw,42px)/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.05em;margin:32px 0}
+.seller em{font-style:normal;color:var(--accent-2)}
+.seller label,.seller .back,.seller p{font-size:14px;color:var(--muted)}
+.seller input{display:block;margin-top:6px}
+.seller .back{display:inline-block;margin-top:22px}
+.seller .dashboard{width:min(820px,100%)}
+.seller header,.seller article{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seller article{padding:18px 0;border-bottom:1px solid var(--line)}
+.seller .dashboard button{width:auto;color:var(--ink);background:var(--surface-2)}
+.seller [role=status]{overflow-wrap:anywhere}
+@media(max-width:520px){.seller .modal-card{padding:24px}}

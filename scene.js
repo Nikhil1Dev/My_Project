@@ -1,4 +1,4 @@
-// KAGE scroll-driven 3D intro: four collectibles stand together as one group on a shared ground,
+// ASTRA scroll-driven 3D intro: four collectibles stand together as one group on a shared ground,
 // then lift off and float apart through the chapters.
 // Model: assets/models/figures.glb (nodes Ramayana, Luffy, Goku, Spidey; feet at y=0, 1 unit tall, facing +z).
 import * as THREE from "three";

@@ -1,10 +1,10 @@
 {
-  "name": "KAGE Anime Goods Co.",
-  "short_name": "KAGE",
+  "name": "ASTRA",
+  "short_name": "ASTRA",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f1ec",
   "theme_color": "#171718",
   "description": "Premium anime collectibles for your inner hero.",
-  "icons": []
+  "icons": [{ "src": "/assets/astra-icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

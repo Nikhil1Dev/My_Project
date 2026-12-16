@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Seller sign in · ASTRA</title>
+<link rel="icon" href="/assets/astra-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/seller.css">
+<script src="/seller.js" defer></script></head>
+<body class="seller"><main class="modal-card">
+<a href="/" class="brand" aria-label="ASTRA home"><svg viewBox="0 0 1320 236" aria-hidden="true"><use href="/assets/astra.svg#header"/></svg></a>
+<h1>Seller <em>sign in</em></h1>
+<form id="sellerLogin" method="post" action="/api/seller/login">
+<label>Email<input type="email" name="email" autocomplete="username" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" maxlength="128" required></label>
+<label>Authenticator code<input name="token" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6 digits"></label>
+<button class="button button-red">Sign in</button>
+<small role="status"></small>
+</form><a class="back" href="/">← Back to the store</a>
+</main></body></html>

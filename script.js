@@ -6,7 +6,8 @@ let sort = "featured";
 let cart = JSON.parse(localStorage.getItem("kage-cart") || "[]");
 let wishlist = new Set(JSON.parse(localStorage.getItem("kage-wishlist") || "[]"));
 let recentlyViewed = JSON.parse(localStorage.getItem("kage-recent") || "[]");
-let currentUser = JSON.parse(localStorage.getItem("kage-user") || "null");
+let currentUser = null;
+localStorage.removeItem("kage-user");
 let wishlistOpener = null;
 const $ = (selector) => document.querySelector(selector);
 const money = (value) => `₹${Number(value).toLocaleString("en-IN")}`;
@@ -118,11 +119,17 @@ function closeWishlist() {
   else $("#wishlistButton").focus();
   wishlistOpener = null;
 }
-function openCheckout() { if (!cart.length) return showToast("Add a collectible before checking out."); $("#checkoutModal").classList.add("open"); $("#checkoutModal").setAttribute("aria-hidden", "false"); closeCart(); }
+async function openCheckout() { await refreshUser(); if (!currentUser) {closeCart();openAccount();return showToast("Sign in before checkout.");} if (currentUser.role==="seller") return showToast("Please shop with a customer account."); if (!cart.length) return showToast("Add a collectible before checking out."); $("#checkoutModal").classList.add("open"); $("#checkoutModal").setAttribute("aria-hidden", "false"); closeCart(); }
 function openSupport() { $("#supportModal").classList.add("open"); $("#supportModal").setAttribute("aria-hidden", "false"); }
 function renderAccount() {
+  if (currentUser?.role==="seller") {
+    $("#accountContent").innerHTML='<h2>Seller account</h2><a class="button button-red" href="/seller/dashboard">Open dashboard</a><button class="button" id="logoutButton">Sign out</button>';
+    return;
+  }
   if (currentUser) {
-    $("#accountContent").innerHTML = `<span class="eyebrow">YOUR KAGE ACCOUNT</span><h2>WELCOME,<br><em>${currentUser.name.split(" ")[0].toUpperCase()}.</em></h2><p class="account-email">${currentUser.email}</p><div class="account-panel"><strong>MEMBER SINCE</strong><span>${new Date(currentUser.createdAt || Date.now()).toLocaleDateString("en-IN", {month:"long", year:"numeric"})}</span></div><div class="account-orders"><div class="account-orders-head"><strong>ORDER HISTORY</strong><span id="orderCount">Loading...</span></div><div id="orderHistory"><small>Loading your orders...</small></div></div><button class="button button-red" id="logoutButton">LOG OUT <span>↗</span></button>`;
+    $("#accountContent").innerHTML = `<span class="eyebrow">YOUR ASTRA ACCOUNT</span><h2>WELCOME,<br><em id="profileName">.</em></h2><p class="account-email"></p><div class="account-panel"><strong>MEMBER SINCE</strong><span>${new Date(currentUser.createdAt || Date.now()).toLocaleDateString("en-IN", {month:"long", year:"numeric"})}</span></div><div class="account-orders"><div class="account-orders-head"><strong>ORDER HISTORY</strong><span id="orderCount">Loading...</span></div><div id="orderHistory"><small>Loading your orders...</small></div></div><button class="button button-red" id="logoutButton">LOG OUT <span>↗</span></button>`;
+    $("#profileName").textContent=currentUser.name.split(" ")[0].toUpperCase();
+    $(".account-email").textContent=currentUser.email||currentUser.phone;
     loadOrderHistory();
   } else {
     $("#accountContent").innerHTML = `<div class="auth-tabs"><button class="active" data-auth-tab="login">LOG IN</button><button data-auth-tab="register">CREATE ACCOUNT</button></div><div id="authFormWrap">${authForm("login")}</div>`;
@@ -136,14 +143,80 @@ function renderAccount() {
     } catch (error) { count.textContent = ""; target.innerHTML = `<small>${error.message}</small>`; }
   }
 }
+let options = {};
+let flowIdentity = "";
 function authForm(mode) {
-  return `<span class="eyebrow">${mode === "login" ? "WELCOME BACK" : "JOIN THE INNER CIRCLE"}</span><h2>${mode === "login" ? "LOG IN TO<br><em>YOUR WORLD.</em>" : "MAKE IT<br><em>OFFICIAL.</em>"}</h2><form id="authForm"><input name="name" placeholder="Full name" ${mode === "login" ? "class=\"hidden-field\"" : "required"}><input name="email" type="email" placeholder="Email address" required><input name="password" type="password" placeholder="Password (8+ characters)" minlength="8" required><button class="button button-red" type="submit">${mode === "login" ? "LOG IN" : "CREATE ACCOUNT"} <span>↗</span></button><small id="authMessage"></small></form>`;
+  const headings = {login:"Log in to<br><em>your world.</em>",register:"Make it<br><em>official.</em>",
+    phone:"Phone sign in",recover:"Reset password",reset:"New password",verify:"Verify email","verify-phone":"Verify phone"};
+  const code = ["verify","verify-phone","reset"].includes(mode);
+  const fields=[];
+  if (mode==="register") fields.push('<input name="name" autocomplete="name" placeholder="Full name" maxlength="80" required>');
+  if (!code) fields.push(mode==="phone"
+    ? '<input name="phone" type="tel" autocomplete="tel" placeholder="Phone with country code (+91…)" required>'
+    : '<input name="email" type="email" autocomplete="email" placeholder="Email address" required>');
+  if (code) fields.push('<p>Enter the code sent to you if your request was accepted.</p><input name="token" inputmode="numeric" autocomplete="one-time-code" placeholder="Verification code" required>');
+  if (["login","register","reset"].includes(mode)) {
+    const login=mode==="login";
+    fields.push('<input name="password" type="password" autocomplete="'+(login?'current-password':'new-password')+'" placeholder="'+(login?'Password':'Password (15–128 characters)')+'" minlength="'+(login?1:15)+'" maxlength="128" required>');
+  }
+  const labels={login:"Log in",register:"Create account",recover:"Send code",phone:"Send code",reset:"Update password"};
+  const extras=[];
+  if (mode==="login" && options.managed) extras.push('<button type="button" data-flow="recover">Forgot password?</button>');
+  if (["login","register"].includes(mode)) {
+    if (options.google) extras.push('<button type="button" data-flow="google">Continue with Google</button>');
+    if (options.sms) extras.push('<button type="button" data-flow="phone">Continue with phone</button>');
+  }
+  return '<span class="eyebrow">ASTRA ACCOUNT</span><h2>'+headings[mode]+'</h2><form method="post" id="authForm" data-mode="'+mode+'">'+fields.join("")+
+    '<button class="button button-red" type="submit">'+(labels[mode]||"Verify")+'</button>'+extras.join("")+'<small role="status" id="authMessage"></small></form>';
 }
-function openAccount() { renderAccount(); $("#accountModal").classList.add("open"); }
+async function signIn(form,mode) {
+  const data=mode==="google"?{}:Object.fromEntries(new FormData(form));
+  if (mode==="verify-phone") data.phone=flowIdentity;
+  if (["reset","verify"].includes(mode)) data.email=flowIdentity;
+  const message=form.querySelector("#authMessage");
+  const buttons=form.querySelectorAll("button");
+  buttons.forEach(b=>b.disabled=true);
+  try {
+    const response=await fetch(API_BASE+"/auth/"+mode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+    const result=await response.json();
+    if (!response.ok) throw new Error(result.error);
+    if (result.url) return location.assign(result.url);
+    if (result.next) {
+      flowIdentity=data.phone||data.email;
+      $("#authFormWrap").innerHTML=authForm(result.next);
+      if (mode==="reset") $("#authMessage").textContent="Password updated. Sign in again.";
+      return;
+    }
+    await refreshUser();
+    closeAccount();
+    showToast("Welcome, "+result.user.name.split(" ")[0]+"!");
+  } catch(error) {message.textContent=error.message;}
+  finally {buttons.forEach(b=>b.disabled=false);}
+}
+async function openAccount() {
+  $("#accountContent").textContent="Loading account…";
+  $("#accountModal").classList.add("open");
+  await Promise.all([refreshUser(),fetch(API_BASE+"/auth/options").then(r=>r.json()).then(data=>options=data).catch(()=>{})]);
+  renderAccount();
+}
 function closeAccount() { $("#accountModal").classList.remove("open"); }
 async function refreshUser() {
-  try { const response = await fetch(`${API_BASE}/auth/me`, {credentials:"include"}); if (response.ok) { currentUser = await response.json(); localStorage.setItem("kage-user", JSON.stringify(currentUser)); } } catch {}
-  $("#accountDot").classList.toggle("visible", Boolean(currentUser));
+  currentUser=null;
+  try {
+    const response=await fetch(API_BASE+"/auth/me");
+    if (response.ok) currentUser=await response.json();
+  } catch {}
+  $("#accountDot").classList.toggle("visible",Boolean(currentUser));
+}
+async function logout() {
+  try {
+    const response=await fetch(API_BASE+"/auth/logout",{method:"POST"});
+    if (!response.ok) throw new Error();
+    currentUser=null;
+    $("#accountDot").classList.remove("visible");
+    renderAccount();
+    showToast("You are logged out");
+  } catch {showToast("Could not sign out. Please retry.");}
 }
 
 document.addEventListener("click", (event) => {
@@ -171,7 +244,10 @@ document.addEventListener("click", (event) => {
   }
   const authTab = event.target.closest("[data-auth-tab]");
   if (authTab) { document.querySelectorAll("[data-auth-tab]").forEach((item) => item.classList.toggle("active", item === authTab)); $("#authFormWrap").innerHTML = authForm(authTab.dataset.authTab); }
-  if (event.target.closest("#logoutButton")) { fetch(`${API_BASE}/auth/logout`, {method:"POST", credentials:"include"}); currentUser = null; localStorage.removeItem("kage-user"); renderAccount(); refreshUser(); showToast("You are logged out"); }
+  const flow=event.target.closest("[data-flow]")?.dataset.flow;
+  if (flow==="google") signIn($("#authForm"),flow);
+  else if (flow) $("#authFormWrap").innerHTML=authForm(flow);
+  if (event.target.closest("#logoutButton")) logout();
 });
 $("#searchInput").addEventListener("input", (event) => { query = event.target.value.trim(); renderProducts(); });
 $("#mobileSearchInput").addEventListener("input", (event) => { query = event.target.value.trim(); $("#searchInput").value = query; renderProducts(); });
@@ -197,12 +273,12 @@ $("#mobileAccount").addEventListener("click", openAccount);
 $("#mobileMenu").addEventListener("click", () => setMenu(!$("#categoryNav").classList.contains("open")));
 document.addEventListener("submit", async (event) => {
   if (event.target.id === "authForm") {
-    event.preventDefault(); const data = Object.fromEntries(new FormData(event.target)); const mode = data.name ? "register" : "login"; const message = $("#authMessage"); const button = event.target.querySelector("button"); button.disabled = true;
-    try { const response = await fetch(`${API_BASE}/auth/${mode}`, {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify(data)}); const result = await response.json(); if (!response.ok) throw new Error(result.error); currentUser = result.user; localStorage.setItem("kage-user", JSON.stringify(currentUser)); closeAccount(); refreshUser(); showToast(`Welcome${currentUser.name ? `, ${currentUser.name.split(" ")[0]}` : ""}!`); } catch (error) { message.textContent = error.message; } finally { button.disabled = false; }
+    event.preventDefault();
+    await signIn(event.target,event.target.dataset.mode);
   }
   if (event.target.id === "checkoutForm") {
     event.preventDefault(); const form = new FormData(event.target); const button = event.target.querySelector("button"); button.disabled = true;
-    try { const response = await fetch(`${API_BASE}/orders`, {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify({customer:Object.fromEntries(form), coupon:form.get("coupon"), items:cart})}); const result = await response.json(); if (!response.ok) throw new Error(result.error); cart = []; renderCart(); $("#checkoutModal").classList.remove("open"); event.target.reset(); showToast(`${result.orderId} confirmed${result.discount ? ` · ${money(result.discount)} saved` : ""}`); } catch (error) { showToast(error.message); } finally { button.disabled = false; }
+    try { const response = await fetch(`${API_BASE}/orders`, {method:"POST", headers:{"Content-Type":"application/json"}, credentials:"include", body:JSON.stringify({customer:Object.fromEntries(form), deliveryMethod:form.get("deliveryMethod"), paymentMethod:form.get("paymentMethod"), coupon:form.get("coupon"), items:cart.map(({id,quantity})=>({id,quantity}))})}); const result = await response.json(); if (!response.ok) throw new Error(result.error); cart = []; renderCart(); $("#checkoutModal").classList.remove("open"); event.target.reset(); showToast(`${result.orderId} confirmed${result.discount ? ` · ${money(result.discount)} saved` : ""}`); } catch (error) { showToast(error.message); } finally { button.disabled = false; }
   }
   if (event.target.id === "supportForm") {
     event.preventDefault(); const message = $("#supportMessage"); const button = event.target.querySelector("button"); button.disabled = true;
@@ -211,3 +287,10 @@ document.addEventListener("submit", async (event) => {
 });
 $("#newsletterForm").addEventListener("submit", async (event) => { event.preventDefault(); const email = $("#emailInput").value; const message = $("#newsletterMessage"); try { const response = await fetch(`${API_BASE}/newsletter`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({email})}); const result = await response.json(); if (!response.ok) throw new Error(result.error); message.textContent = result.message; event.target.reset(); } catch (error) { message.textContent = error.message; } });
 initTheme(); initHeader(); renderCart(); loadProducts(); refreshUser();
+
+const googleResult=new URLSearchParams(location.search).get("login");
+if (googleResult) {
+  history.replaceState(null,"",location.pathname);
+  openAccount();
+  if (googleResult==="failed") showToast("Google sign-in failed. Please retry.");
+}
