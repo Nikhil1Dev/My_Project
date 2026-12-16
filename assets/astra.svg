@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="182 346 892 657">
+  <title>ASTRA — From the Formless</title>
+  <g id="logo">
+    <path id="mark" d="M326.5 741 562 346h108l238.5 395H743L672.5 626
+      C646 643 634 691 617.5 757 624 599 648 596 787 587.5
+      C633 576 628 573 616 422 603 574 597 576 444 587.5
+      C583 596 608 599 615.5 757 598 691 586 644 559.5 626L489.5 741Z"/>
+    <g id="signature">
+      <g id="letters">
+        <path d="M182 929 255 818.5h12.5L339.5 929h-34L261 859.5 216.5 929Z"/>
+        <path d="M502.5 818.5V843H428Q415.5 843 415.5 852.5T428 861.5H471
+          Q511 861.5 511 894 511 929 469 929H390.5V904H469Q481.5 904 481.5 894.5
+          T469 885.5H426Q386.5 885.5 386.5 853 386.5 818.5 428 818.5Z"/>
+        <path d="M565 818.5H679.5V843H637V929H608V843H565Z"/>
+        <path fill-rule="evenodd" d="M743 929V818.5H830Q873 818.5 873 855
+          Q873 888 833.5 891L876 929H835L772 871.5V929ZM772 843V867H829
+          Q844 867 844 855T829 843Z"/>
+        <path d="M917.5 929 990 818.5h12.5L1074 929H1040L995.5 859.5 951.5 929Z"/>
+      </g>
+      <!-- Outlined lettering keeps the tagline independent of installed fonts. -->
+      <g fill="none" stroke="currentColor" stroke-width="3.8">
+        <path d="M205.5 991H273.5M957 991H1025.5"/>
+        <path id="f" d="M311 1002.5V980.5H329M311 990.5H326"/>
+        <path id="r" d="M348.5 1002.5V980.5H359Q366 980.5 366 986.5T359 992.5H348.5M358 992.5L367 1002"/>
+        <ellipse id="o" cx="397" cy="990.8" rx="11.2" ry="10.3"/>
+        <path id="m" d="M429.5 1002.5V980.5H430L440 994 450 980.5H450.5V1002.5"/>
+        <path d="M491.5 980.5H512.5M502 980.5V1002.5M530.5 979V1002.5M548 979V1002.5M530.5 990.5H548"/>
+        <path id="e" d="M588.5 980.5H570.5V1000.5H588.5M571 990.5H586"/>
+        <use href="#f" x="321"/>
+        <use href="#o" x="281.5"/>
+        <use href="#r" x="364"/>
+        <use href="#m" x="322"/>
+        <path d="M796 979V1000.5H812"/>
+        <use href="#e" x="260"/>
+        <path id="s" d="M883 983C878 979 867 979 867 985.5S883.5 988 883.5 995.5C883.5 1002.5 871.5 1002.5 865.5 998"/>
+        <use href="#s" x="36.5"/>
+      </g>
+    </g>
+  </g>
+  <defs>
+    <symbol id="header" viewBox="0 0 1320 236">
+      <use href="#mark" transform="scale(.57) translate(-326 -346)"/>
+      <use href="#letters" transform="translate(428 63) translate(-182 -818)"/>
+    </symbol>
+  </defs>
+</svg>

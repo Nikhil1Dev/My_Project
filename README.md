@@ -1,11 +1,11 @@
-# KAGE storefront
+# ASTRA storefront
 
 ## Local setup
 
 Use Node.js 24.11 or newer. From the My_Project folder run `npm ci`, then `npm start`. Open http://127.0.0.1:3000. The server only listens on loopback in development. Use the same hostname throughout sign-in.
 
 - **Customers** can use the account icon to register with an email address and a password of 15–128 characters. Local development uses unverified test addresses, password hashes and a private SQLite database in `.private`. Use fictional details. These accounts are separate from hosted Supabase accounts.
-- **Seller** setup is a private terminal operation. Run `npm run setup-seller` once. Enter your email and a unique passphrase twice. Password entry is hidden. In your authenticator app, add a time-based entry named KAGE with the displayed setup key. Enter its current six-digit code in the terminal. Clear the terminal and protect your authenticator backup. Sign in at http://127.0.0.1:3000/seller/login with a fresh code. No restart is needed for first setup.
+- **Seller** setup is a private terminal operation. Run `npm run setup-seller` once. Enter your email and a unique passphrase twice. Password entry is hidden. In your authenticator app, add a time-based entry named ASTRA with the displayed setup key. Enter its current six-digit code in the terminal. Clear the terminal and protect your authenticator backup. Sign in at http://127.0.0.1:3000/seller/login with a fresh code. No restart is needed for first setup.
 - There is exactly one seller identity, independent of customer accounts. Registering the same email as a customer never grants seller access. One browser profile holds one active account at a time. Use a separate private window for customer testing.
 - The seller dashboard is read-only and lists up to 100 recent orders. Customer order history is scoped to the signed-in user. Test payments do not transfer money.
 - Run `npm test` to exercise local permissions, session revocation, login throttling, seller MFA, order isolation and mocked Supabase Auth. Tests use temporary storage.

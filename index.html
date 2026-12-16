@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="KAGE: anime figures and collectibles, shipped across India with cash on delivery.">
+  <meta name="description" content="ASTRA: anime figures and collectibles, shipped across India with cash on delivery.">
   <meta name="theme-color" content="#120f0d">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta property="og:title" content="KAGE: anime collectibles for your shelf">
+  <meta property="og:title" content="ASTRA: anime collectibles for your shelf">
   <meta property="og:description" content="Anime figures and collectibles, shipped across India with cash on delivery.">
   <meta property="og:type" content="website">
+  <link rel="icon" href="/assets/astra-icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.json">
   <script>
     (function () {
@@ -18,7 +19,7 @@
       document.documentElement.dataset.theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
     })();
   </script>
-  <title>KAGE: anime collectibles for your shelf</title>
+  <title>ASTRA: anime collectibles for your shelf</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -32,7 +33,7 @@
 
   <header class="site-header" id="siteHeader">
     <div class="nav-shell">
-      <a class="brand" href="#intro" aria-label="KAGE home"><strong>KAGE</strong><small>ANIME GOODS CO.</small></a>
+      <a class="brand" href="#intro" aria-label="ASTRA home"><svg viewBox="0 0 1320 236" aria-hidden="true"><use href="/assets/astra.svg#header"/></svg></a>
       <nav class="category-nav" id="categoryNav" aria-label="Main">
         <a href="#intro">Intro</a>
         <a href="#worlds">Worlds</a>
@@ -53,14 +54,14 @@
 
   <main>
     <!-- Scroll-driven 3D intro: assets/models/figures.glb holds four named figures (Ramayana, Luffy, Goku, Spidey). -->
-    <section class="intro" id="intro" aria-label="KAGE introduction">
+    <section class="intro" id="intro" aria-label="ASTRA introduction">
       <div class="intro-stage">
         <div class="stage-glow" aria-hidden="true"></div>
         <canvas id="stageCanvas" data-model="assets/models/figures.glb" aria-hidden="true"></canvas>
         <div class="stage-fallback" aria-hidden="true"><img src="https://upload.wikimedia.org/wikipedia/en/9/9a/NarutoUzumaki.png" alt=""></div>
 
         <div class="chapter chapter-hero is-active" data-chapter="0" data-enter>
-          <h1><span class="wordmark">KAGE</span><span class="sr-only">: anime figures and collectibles</span></h1>
+          <h1><svg class="wordmark" viewBox="182 818 892 185" aria-hidden="true"><use href="/assets/astra.svg#signature"/></svg><span class="sr-only">ASTRA — From the Formless. Anime figures and collectibles</span></h1>
           <p class="chapter-lede">Anime figures and collectibles for your shelf. Shipped across India, cash on delivery everywhere.</p>
           <a class="button button-red" href="#shop">Shop the drop <span aria-hidden="true">↘</span></a>
         </div>
@@ -125,7 +126,7 @@
 
     <section class="collectors section" id="collectors">
       <div class="wrap">
-        <div class="section-heading"><div><span class="eyebrow">The KAGE community</span><h2>Loved by collectors</h2></div><span class="rating"><span aria-hidden="true">★★★★★</span> <strong>4.9</strong> / 5</span></div>
+        <div class="section-heading"><div><span class="eyebrow">The ASTRA community</span><h2>Loved by collectors</h2></div><span class="rating"><span aria-hidden="true">★★★★★</span> <strong>4.9</strong> / 5</span></div>
         <div class="review-grid">
           <article><p>“Finally a store that gets the difference between a random toy and a proper shelf piece.”</p><strong>Arjun, Bengaluru</strong></article>
           <article><p>“The packaging was immaculate. My Gojo arrived like it had its own season finale.”</p><strong>Riya, Pune</strong></article>
@@ -150,23 +151,23 @@
 
   <footer class="site-footer" id="contact">
     <div class="wrap">
-      <div class="footer-statement">KAGE</div>
+      <svg class="footer-statement" viewBox="182 346 892 657" role="img" aria-label="ASTRA — From the Formless"><use href="/assets/astra.svg#logo"/></svg>
       <div class="footer-main">
         <div class="footer-brand"><p>Made for collectors.<br>Powered by obsession.</p></div>
         <div class="footer-column"><strong>Shop</strong><a href="#shop">New arrivals</a><a href="#shop">Best sellers</a><a href="#worlds">Shop by world</a></div>
         <div class="footer-column"><strong>Help</strong><a href="#accountModal" data-account>My account</a><a href="#shop">Track order</a><a href="#contact" data-contact>Contact support</a></div>
-        <div class="footer-column"><strong>The KAGE promise</strong><p>Authentic pieces, careful packaging, and human support from people who get the fandom.</p></div>
+        <div class="footer-column"><strong>The ASTRA promise</strong><p>Authentic pieces, careful packaging, and human support from people who get the fandom.</p></div>
       </div>
-      <div class="footer-bottom"><span>© 2026 KAGE Anime Goods Co.</span><span>Secure checkout · COD across India</span></div>
+      <div class="footer-bottom"><span>© 2026 ASTRA</span><span>Secure checkout · COD across India</span></div>
     </div>
   </footer>
 
   <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag"><div class="drawer-head"><h2>Your bag <span id="drawerCount">(0)</span></h2><button id="closeCart" aria-label="Close bag">×</button></div><div id="cartItems" class="cart-items"><p class="cart-empty">Your bag is waiting for its first adventure.</p></div><div class="shipping-progress"><div><span id="shippingProgressText">Add items for free shipping</span><strong id="shippingProgressValue">₹999 away</strong></div><div class="progress-track"><span id="shippingProgressBar"></span></div></div><div class="drawer-foot"><div><span>Subtotal</span><strong id="cartTotal">₹0</strong></div><button class="button button-red checkout-button">Checkout <span aria-hidden="true">↗</span></button><small>Free standard shipping over ₹999 · 3% first-order discount applied at checkout.</small></div></aside>
-  <div class="modal" id="checkoutModal" aria-hidden="true"><div class="modal-card checkout-card"><button class="modal-close" id="closeCheckout" aria-label="Close checkout">×</button><span class="eyebrow">Secure checkout</span><h2>Your order,<br><em>your way.</em></h2><div class="checkout-steps"><span class="active">1 Details</span><span>2 Delivery</span><span>3 Payment</span></div><div class="first-order-callout"><strong>First order bonus</strong><span>Enjoy 3% off automatically when you place your first order.</span></div><form id="checkoutForm"><input name="customerName" placeholder="Full name" aria-label="Full name" required><input name="email" type="email" placeholder="Email address" aria-label="Email address" required><input name="phone" inputmode="tel" placeholder="Phone number" aria-label="Phone number" required><textarea name="address" placeholder="Delivery address" aria-label="Delivery address" required></textarea><div class="checkout-grid"><input name="city" placeholder="City" aria-label="City" required><input name="postalCode" inputmode="numeric" placeholder="PIN code" aria-label="PIN code" required></div><label class="field-label">Coupon code<input name="coupon" placeholder="Optional · try KAGE5" autocomplete="off"></label><label class="field-label">Delivery method<select name="deliveryMethod" id="deliveryMethod" required><option value="standard">Standard delivery · 4–7 days · Free</option><option value="express">Express delivery · 1–2 days · ₹149</option></select></label><label class="field-label">Payment method<select name="paymentMethod" required><option value="cod">Cash on delivery</option><option value="upi">UPI · Test mode</option><option value="card">Card · Test mode</option></select></label><button class="button button-red" type="submit">Place order <span aria-hidden="true">↗</span></button><small>COD is live. UPI and card are simulated until a payment gateway key is connected.</small></form></div></div>
+  <div class="modal" id="checkoutModal" aria-hidden="true"><div class="modal-card checkout-card"><button class="modal-close" id="closeCheckout" aria-label="Close checkout">×</button><span class="eyebrow">Secure checkout</span><h2>Your order,<br><em>your way.</em></h2><div class="checkout-steps"><span class="active">1 Details</span><span>2 Delivery</span><span>3 Payment</span></div><div class="first-order-callout"><strong>First order bonus</strong><span>Enjoy 3% off automatically when you place your first order.</span></div><form id="checkoutForm"><input name="customerName" placeholder="Full name" aria-label="Full name" required><input name="email" type="email" placeholder="Email address" aria-label="Email address" required><input name="phone" inputmode="tel" placeholder="Phone number" aria-label="Phone number" required><textarea name="address" placeholder="Delivery address" aria-label="Delivery address" required></textarea><div class="checkout-grid"><input name="city" placeholder="City" aria-label="City" required><input name="postalCode" inputmode="numeric" placeholder="PIN code" aria-label="PIN code" required></div><label class="field-label">Coupon code<input name="coupon" placeholder="Optional · try ASTRA5" autocomplete="off"></label><label class="field-label">Delivery method<select name="deliveryMethod" id="deliveryMethod" required><option value="standard">Standard delivery · 4–7 days · Free</option><option value="express">Express delivery · 1–2 days · ₹149</option></select></label><label class="field-label">Payment method<select name="paymentMethod" required><option value="cod">Cash on delivery</option><option value="upi">UPI · Test mode</option><option value="card">Card · Test mode</option></select></label><button class="button button-red" type="submit">Place order <span aria-hidden="true">↗</span></button><small>COD is live. UPI and card are simulated until a payment gateway key is connected.</small></form></div></div>
   <div class="modal" id="productModal" aria-hidden="true"><div class="modal-card product-modal-card"><button class="modal-close" id="closeProduct" aria-label="Close product details">×</button><div id="productModalContent"></div></div></div>
   <div class="modal" id="wishlistModal" aria-hidden="true"><div class="modal-card wishlist-card" role="dialog" aria-modal="true" aria-labelledby="wishlistTitle"><button class="modal-close" id="closeWishlist" aria-label="Close wishlist">×</button><span class="eyebrow">Your saved collection</span><h2 id="wishlistTitle">Wishlist</h2><div id="wishlistItems" class="wishlist-items"></div></div></div>
   <div class="modal" id="accountModal" aria-hidden="true"><div class="modal-card account-card"><button class="modal-close" id="closeAccount" aria-label="Close account">×</button><div id="accountContent"></div></div></div>
-  <div class="modal" id="supportModal" aria-hidden="true"><div class="modal-card support-card"><button class="modal-close" id="closeSupport" aria-label="Close support">×</button><span class="eyebrow">KAGE support</span><h2>How can we<br><em>help?</em></h2><form id="supportForm"><input name="name" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" placeholder="Email address" aria-label="Email address" required><textarea name="message" placeholder="Tell us what you need help with" aria-label="Message" required></textarea><button class="button button-red" type="submit">Send message <span aria-hidden="true">↗</span></button><small id="supportMessage" role="status"></small></form></div></div>
+  <div class="modal" id="supportModal" aria-hidden="true"><div class="modal-card support-card"><button class="modal-close" id="closeSupport" aria-label="Close support">×</button><span class="eyebrow">ASTRA support</span><h2>How can we<br><em>help?</em></h2><form id="supportForm"><input name="name" placeholder="Your name" aria-label="Your name" required><input name="email" type="email" placeholder="Email address" aria-label="Email address" required><textarea name="message" placeholder="Tell us what you need help with" aria-label="Message" required></textarea><button class="button button-red" type="submit">Send message <span aria-hidden="true">↗</span></button><small id="supportMessage" role="status"></small></form></div></div>
   <div class="toast" id="toast" role="status"></div>
   <div class="backdrop" id="backdrop"></div>
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation"><a href="#shop">Shop</a><a href="#worlds">Worlds</a><button id="mobileWishlist" aria-label="Open wishlist" aria-haspopup="dialog" aria-expanded="false">Saved <b id="mobileWishlistCount">0</b></button><button id="mobileCart">Bag <b id="mobileCartCount">0</b></button><button id="mobileAccount">Account</button><button id="mobileMenu" aria-label="Open menu">Menu</button></nav>

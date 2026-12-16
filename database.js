@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   digest TEXT PRIMARY KEY, account TEXT NOT NULL, profile TEXT NOT NULL,
   expires BIGINT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS session_account ON sessions(account);
+CREATE INDEX IF NOT EXISTS session_account ON sessions(account);p[]
 CREATE TABLE IF NOT EXISTS seller_codes (
   identity TEXT PRIMARY KEY, last_step BIGINT NOT NULL
 );

@@ -16,7 +16,7 @@ async function matches(password,encoded) {
   return crypto.timingSafeEqual(Buffer.from(actual,'hex'),Buffer.from(hash,'hex'));
 }
 function authenticator(owner) {
-  return new OTPAuth.TOTP({issuer:'KAGE',label:owner.email,secret:owner.secret,period:30,digits:6});
+  return new OTPAuth.TOTP({issuer:'ASTRA',label:owner.email,secret:owner.secret,period:30,digits:6});
 }
 function cookie(req,name) {
   return (req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||'';

@@ -127,7 +127,7 @@ function renderAccount() {
     return;
   }
   if (currentUser) {
-    $("#accountContent").innerHTML = `<span class="eyebrow">YOUR KAGE ACCOUNT</span><h2>WELCOME,<br><em id="profileName">.</em></h2><p class="account-email"></p><div class="account-panel"><strong>MEMBER SINCE</strong><span>${new Date(currentUser.createdAt || Date.now()).toLocaleDateString("en-IN", {month:"long", year:"numeric"})}</span></div><div class="account-orders"><div class="account-orders-head"><strong>ORDER HISTORY</strong><span id="orderCount">Loading...</span></div><div id="orderHistory"><small>Loading your orders...</small></div></div><button class="button button-red" id="logoutButton">LOG OUT <span>↗</span></button>`;
+    $("#accountContent").innerHTML = `<span class="eyebrow">YOUR ASTRA ACCOUNT</span><h2>WELCOME,<br><em id="profileName">.</em></h2><p class="account-email"></p><div class="account-panel"><strong>MEMBER SINCE</strong><span>${new Date(currentUser.createdAt || Date.now()).toLocaleDateString("en-IN", {month:"long", year:"numeric"})}</span></div><div class="account-orders"><div class="account-orders-head"><strong>ORDER HISTORY</strong><span id="orderCount">Loading...</span></div><div id="orderHistory"><small>Loading your orders...</small></div></div><button class="button button-red" id="logoutButton">LOG OUT <span>↗</span></button>`;
     $("#profileName").textContent=currentUser.name.split(" ")[0].toUpperCase();
     $(".account-email").textContent=currentUser.email||currentUser.phone;
     loadOrderHistory();
@@ -166,7 +166,7 @@ function authForm(mode) {
     if (options.google) extras.push('<button type="button" data-flow="google">Continue with Google</button>');
     if (options.sms) extras.push('<button type="button" data-flow="phone">Continue with phone</button>');
   }
-  return '<span class="eyebrow">KAGE ACCOUNT</span><h2>'+headings[mode]+'</h2><form method="post" id="authForm" data-mode="'+mode+'">'+fields.join("")+
+  return '<span class="eyebrow">ASTRA ACCOUNT</span><h2>'+headings[mode]+'</h2><form method="post" id="authForm" data-mode="'+mode+'">'+fields.join("")+
     '<button class="button button-red" type="submit">'+(labels[mode]||"Verify")+'</button>'+extras.join("")+'<small role="status" id="authMessage"></small></form>';
 }
 async function signIn(form,mode) {

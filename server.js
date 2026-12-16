@@ -55,7 +55,7 @@ function redirect(res,location) {
 }
 function serve(res,file) {
   const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json',
-    '.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
+    '.svg':'image/svg+xml','.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
   const type=types[path.extname(file)];
   const target=path.join(__dirname,file);
   check(type && fs.statSync(target,{throwIfNoEntry:false})?.isFile(),404,'Not found.');
@@ -143,7 +143,7 @@ async function createServer(config=settings()) {
       await throttle('post:'+req.socket.remoteAddress,120);
     }
     const ok=data=>send(res,200,data);
-    if (p==='/api/health') return ok({status:'ok',service:'kage-api'});
+    if (p==='/api/health') return ok({status:'ok',service:'astra-api'});
     if (p==='/api/auth/options' && !post) return ok({google:config.google,sms:config.sms,managed:!!config.supabase});
     if (p==='/api/auth/me' && !post) {
       const user=await session(req);
@@ -218,11 +218,12 @@ async function createServer(config=settings()) {
         return {id:item.id,quantity:item.quantity};
       });
       const first=!(await query('SELECT id FROM orders WHERE customer=? LIMIT 1',user.id)).length;
-      const coupon=!first && String(order.coupon).trim().toUpperCase()==='KAGE5'?'KAGE5':null;
+      const code=String(order.coupon).trim().toUpperCase();
+      const coupon=!first && ['ASTRA5','KAGE5'].includes(code)?'ASTRA5':null;
       const discount=Math.round(subtotal*(first?0.03:coupon?0.05:0));
-      const saved={orderId:'KAGE-'+random().slice(0,16).toUpperCase(),userId:user.id,customer:details,items,
+      const saved={orderId:'ASTRA-'+random().slice(0,16).toUpperCase(),userId:user.id,customer:details,items,
         deliveryMethod:option.id,deliveryAddress:details.address,deliveryFee:option.fee,subtotal,discount,
-        discountLabel:first?'3% first-order discount':coupon?'5% KAGE5 coupon':null,coupon,total:subtotal-discount+option.fee,
+        discountLabel:first?'3% first-order discount':coupon?'5% ASTRA5 coupon':null,coupon,total:subtotal-discount+option.fee,
         paymentMethod:order.paymentMethod,paymentStatus:order.paymentMethod==='cod'?'pending':'authorized_test',
         status:'pending',createdAt:new Date().toISOString()};
       await query('INSERT INTO orders VALUES(?,?,?,?)',saved.orderId,user.id,saved.createdAt,JSON.stringify(saved));
@@ -237,7 +238,7 @@ async function createServer(config=settings()) {
       }
       check(typeof data.name==='string' && data.name.trim() && typeof data.message==='string' && data.message.trim());
       await query('INSERT INTO messages VALUES(?,?)',random(),JSON.stringify({name:data.name,email:data.email,message:data.message,createdAt:new Date().toISOString()}));
-      return send(res,201,{message:'Your message is with the KAGE support crew.'});
+      return send(res,201,{message:'Your message is with the ASTRA support crew.'});
     }
     check(!post,404,'Not found.');
     if (p==='/api/products') return ok(products);
@@ -269,7 +270,7 @@ if (require.main===module) {
   if (fs.existsSync(path.join(__dirname,'.env'))) process.loadEnvFile(path.join(__dirname,'.env'));
   const config=settings();
   createServer(config).then(server=>server.listen(config.port,config.secure?'0.0.0.0':'127.0.0.1',
-    ()=>console.log('KAGE storefront running at '+config.origin))).catch(error=>{
+    ()=>console.log('ASTRA storefront running at '+config.origin))).catch(error=>{
       console.error('Could not start the database:',error.code||error.name);
       process.exit(1);
     });
