@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
+    "build": "node build-public.js",
+    "worker:check": "wrangler deploy --dry-run",
     "dev": "node server.js",
     "test": "node --test --test-isolation=none",
     "setup-seller": "node setup-seller.js"
@@ -16,5 +18,8 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "devDependencies": {
+    "wrangler": "4.174.0"
   }
 }

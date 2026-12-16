@@ -77,10 +77,13 @@ test('local access control',async t=>{
   });
   await t.test('orders are scoped to the authenticated customer',async()=>{
     const order={userId:b.body.user.id,customer:{customerName:'Alice',address:'Test',city:'Test',email:alice.email,phone:'555',postalCode:'100000'},
-      items:[{id:1,quantity:1}],deliveryMethod:'standard',paymentMethod:'cod'};
+      items:[{id:9,quantity:1}],deliveryMethod:'standard',paymentMethod:'cod'};
+    const retired=await call('/api/orders',{...order,items:[{id:1,quantity:1}]},a.cookie);
+    assert.equal(retired.status,400);
     const result=await call('/api/orders',order,a.cookie);
     assert.equal(result.status,201);
     assert.equal(result.body.userId,a.body.user.id);
+    assert.equal(result.body.subtotal,299);
     assert.deepEqual((await call('/api/orders',null,b.cookie)).body,[]);
     assert.equal((await call('/api/orders',null,a.cookie)).body.length,1);
   });
