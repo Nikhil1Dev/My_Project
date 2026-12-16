@@ -9,3 +9,6 @@ data/orders.json
 data/sessions.json
 data/messages.json
 data/subscribers.json
+.wrangler/
+.dev.vars*
+.worker-public/

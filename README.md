@@ -12,7 +12,17 @@ Use Node.js 24.11 or newer. From the My_Project folder run `npm ci`, then `npm s
 
 Keep `.private` and `.env` accessible only to you. The seller file contains a password hash and a usable authenticator secret. Do not send it to anyone or include it in a deployment archive. Keep a secure backup. There is no public seller recovery or registration. To rotate a lost factor, move the old file to secure offline storage, rerun setup, replace the hosting secret and restart the server. Changing seller credentials invalidates old seller access on restart.
 
-## Prepare a private hosted test
+## Cloudflare Workers deployment via GitHub
+
+This path serves the customer storefront at https://my-project.passiniks.workers.dev. The Worker routes /api/* to the shared API. Supabase Auth handles customer identity. A separate Cloudflare D1 database stores sessions, orders, contact messages, newsletter signups and rate limits. Existing local or PostgreSQL data is not migrated. The seller dashboard requires the Node deployment below and cannot see D1 orders. Payments remain simulated.
+
+1. In Workers & Pages → my-project → Settings → Variables and Secrets, save SUPABASE_URL (project URL) and SUPABASE_PUBLISHABLE_KEY (publishable key) as runtime secrets for the same Supabase project. Keep .env out of Git. Never use a service-role key. Use the email provider and one-time code settings in steps 1–2 below for registration and recovery.
+2. In Settings → Build, select the production branch and the directory containing wrangler.jsonc and package.json (repository root). Use Node 24.11.1 or newer. Leave the build command blank and set the deploy command to `npx wrangler deploy`. Wrangler runs build-public.js and publishes only .worker-public as static assets. Remove any old --assets argument that points at the entire repository.
+3. Run `npm ci`, `npm test` and `npm run worker:check` locally to check the project without deploying. Commit the source, configuration, package lock and product images. Pushing to the connected branch triggers deployment.
+4. Wrangler can [provision D1 automatically](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning). Confirm the Worker has a D1 binding named DB. Save the resulting database ID as database_id in the DB entry of wrangler.jsonc to pin it for future deployments. If the build token cannot create D1 resources, create a database in the dashboard and set its ID before retrying. The API initializes its tables on first database use.
+5. Open [/api/health](https://my-project.passiniks.workers.dev/api/health) and expect status "ok". Open [/api/auth/options](https://my-project.passiniks.workers.dev/api/auth/options) and expect managed to be true. An empty 404 means the API did not deploy. A JSON 503 here indicates missing bindings or settings. Test login with a confirmed Supabase account, refresh the page, check order history and sign out. These checks require the production hostname because APP_ORIGIN is fixed for same-origin requests. Update it if you switch domains.
+
+## Prepare a private hosted test on Node.js
 
 No external accounts or services are created by this repository. Use different databases, auth projects and seller credentials for testing and production. Only the catalog and review fixtures still come from data/*.json. Other legacy files are unused. No existing customer accounts or orders were migrated.
 
